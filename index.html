@@ -907,9 +907,9 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
             <div class="flex items-center gap-1.5">
               <span class="font-bold text-slate-500">الفترة:</span>
               <select id="setSyncInterval" onchange="saveGeneralSettings()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 font-bold text-indigo-700 outline-none">
-                <option value="5">كل 5 ثوانٍ</option>
-                <option value="10" selected>كل 10 ثوانٍ (موصى به)</option>
+                <option value="10">كل 10 ثوانٍ</option>
                 <option value="15">كل 15 ثانية</option>
+                <option value="20" selected>كل 20 ثانية (موصى به)</option>
                 <option value="30">كل 30 ثانية</option>
                 <option value="60">كل 60 ثانية</option>
               </select>
@@ -922,7 +922,8 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
           <div class="flex flex-wrap gap-1.5 pt-1">
             <button type="button" onclick="cloudPing()" class="btn-soft !text-sky-700"><i class="fa-solid fa-plug text-sky-600"></i><span>فحص الاتصال</span></button>
             <button type="button" onclick="cloudPull(false)" class="btn-soft !text-indigo-700"><i class="fa-solid fa-cloud-arrow-down text-indigo-600"></i><span>سحب من السحابة</span></button>
-            <button type="button" onclick="cloudPush(true, false)" class="btn-emerald"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع الكل إلى السحابة</span></button>
+            <button type="button" onclick="cloudPush(true, false, true)" class="btn-emerald"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع الكل وتحديث أوراق Sheets</span></button>
+            <button type="button" onclick="cloudSyncSheetsNow()" class="btn-soft !text-emerald-700"><i class="fa-solid fa-table text-emerald-600"></i><span>تحديث أوراق Sheets</span></button>
             <button type="button" onclick="cloudBackupNow()" class="btn-soft !text-amber-700"><i class="fa-solid fa-shield-halved text-amber-600"></i><span>نسخة Drive الآن</span></button>
           </div>
           <div id="cloudStatusBox" class="text-[11px] font-bold text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">جاهز للمزامنة مع Google Sheets</div>
@@ -1159,7 +1160,7 @@ window.INITIAL_ASSETS_STATE = null;
         authEnabled: false,
         cloudUrl: DEFAULT_CLOUD_URL,
         autoSync: true,
-        syncIntervalSec: 10,
+        syncIntervalSec: 20,
         soundAlerts: true
       },
       barcodeRule: defaultBarcodeRule(),
@@ -1201,6 +1202,7 @@ window.INITIAL_ASSETS_STATE = null;
   let cloudPushTimer = null;
   let autoSyncTimer = null;
   let cloudBusy = false;
+  let pendingPushQueued = false;
   let audioCtx = null;
   let knownHallPendingIds = null;
   let latestIncomingReqId = null;
@@ -1414,20 +1416,30 @@ window.INITIAL_ASSETS_STATE = null;
     if (cloudBusy) { ev.preventDefault(); ev.returnValue = ''; }
   });
 
-  async function cloudCall(payload) {
+  async function cloudCall(payload, timeoutMs = 40000) {
     const url = (state.settings?.cloudUrl || '').trim();
     if (!url) throw new Error('أدخل رابط خادم Google Apps Script في الإعدادات أولاً.');
     const bodyStr = JSON.stringify({ ...payload, password: payload.password !== undefined ? payload.password : sessionPassword });
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: bodyStr,
-      redirect: 'follow'
-    });
-    const txt = await res.text();
-    let data;
-    try { data = JSON.parse(txt); } catch (_) { throw new Error('استجابة غير صالحة من الخادم — تأكد من نشر السكريبت بصلاحية «أي شخص / Anyone».'); }
-    return data;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tId = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: bodyStr,
+        redirect: 'follow',
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      const txt = await res.text();
+      let data;
+      try { data = JSON.parse(txt); } catch (_) { throw new Error('استجابة غير صالحة من الخادم — تأكد من نشر السكريبت بصلاحية «أي شخص / Anyone».'); }
+      return data;
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw new Error('انتهت مهلة الاتصال بالخادم — تحقق من سرعة الإنترنت أو أعد المحاولة.');
+      throw err;
+    } finally {
+      if (tId) clearTimeout(tId);
+    }
   }
 
   function applyCloudState(remoteState, rev, updatedAt, checkAlerts = false) {
@@ -1469,17 +1481,22 @@ window.INITIAL_ASSETS_STATE = null;
   function scheduleCloudPush() {
     clearTimeout(cloudPushTimer);
     if (!state.settings?.cloudUrl || !isAdmin()) return;
+    if (cloudBusy) {
+      pendingPushQueued = true;
+      refreshSyncStatusUI('busy', 'بانتظار الرفع...');
+      return;
+    }
     refreshSyncStatusUI('busy', 'جاري الحفظ...');
-    cloudPushTimer = setTimeout(() => { cloudPush(false, true); }, 1200);
+    cloudPushTimer = setTimeout(() => { cloudPush(false, true, false); }, 1800);
   }
 
   window.cloudPing = async function () {
     refreshSyncStatusUI('busy', 'جاري الفحص...');
     try {
-      const r = await cloudCall({ action: 'ping' });
+      const r = await cloudCall({ action: 'ping' }, 15000);
       if (!r.ok) throw new Error(r.error || 'فشل الاتصال');
       lastSyncError = '';
-      const info = `متصل ✓ (الإصدار ${r.v || '2.0'} — أصناف: ${r.counts?.items ?? 0} | طلبات: ${r.counts?.requests ?? 0} | rev: ${r.rev ?? 0})`;
+      const info = `متصل ✓ (الإصدار ${r.v || '2.1'} — أصناف: ${r.counts?.items ?? 0} | طلبات: ${r.counts?.requests ?? 0} | rev: ${r.rev ?? 0})`;
       if (!cloudDirty && Number(r.rev || 0) === cloudRev && cloudRev > 0) {
         markCloudSynced(r.rev, r.updatedAt);
       } else {
@@ -1496,9 +1513,11 @@ window.INITIAL_ASSETS_STATE = null;
 
   window.cloudPull = async function (silent, checkAlerts = false) {
     if (!state.settings?.cloudUrl) { if (!silent) alert('أدخل رابط الخادم في الإعدادات أولاً.'); return false; }
+    if (cloudBusy) return false;
+    cloudBusy = true;
     refreshSyncStatusUI('busy', 'جاري السحب...');
     try {
-      const r = await cloudCall({ action: 'pull' });
+      const r = await cloudCall({ action: 'pull' }, 45000);
       if (!r.ok) {
         if (r.error === 'AUTH_REQUIRED') {
           lastSyncError = '';
@@ -1516,34 +1535,100 @@ window.INITIAL_ASSETS_STATE = null;
       refreshSyncStatusUI('error', 'غير مزامن (فشل السحب)');
       if (!silent) alert('تعذّر السحب من السحابة:\n' + (e.message || e));
       return false;
+    } finally {
+      cloudBusy = false;
+      if (pendingPushQueued && isAdmin()) {
+        pendingPushQueued = false;
+        scheduleCloudPush();
+      }
     }
   };
 
-  window.cloudPush = async function (force, silent) {
+  window.cloudPush = async function (force, silent, mirrorSheets = false) {
     if (!state.settings?.cloudUrl || !isAdmin()) return false;
-    if (cloudBusy) return false;
+    if (cloudBusy) {
+      pendingPushQueued = true;
+      return false;
+    }
     cloudBusy = true;
-    refreshSyncStatusUI('busy', 'جاري الرفع...');
+    pendingPushQueued = false;
+    refreshSyncStatusUI('busy', mirrorSheets ? 'جاري الرفع وتحديث الأوراق...' : 'جاري الرفع...');
+    const maxAttempts = silent ? 3 : 2;
     try {
-      const r = await cloudCall({ action: 'push', state, baseRev: cloudRev, force: Boolean(force) });
-      if (!r.ok && r.conflict) {
-        lastSyncError = 'توجد نسخة أحدث على السحابة (تعارض إصدارات — انقر على شارة المزامنة)';
-        refreshSyncStatusUI('error', 'تعارض إصدارات');
-        cloudBusy = false;
-        if (!silent && confirm((r.error || 'توجد تحديثات أحدث على السحابة.') + '\n\nاضغط «موافق» لسحب أحدث نسخة من السحابة الآن، أو «إلغاء» للبقاء على النسخة المحلية.')) {
-          await cloudPull(false);
+      let lastErr = null;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          const r = await cloudCall({
+            action: 'push',
+            state,
+            baseRev: cloudRev,
+            force: Boolean(force),
+            fast: !mirrorSheets,
+            mirror: Boolean(mirrorSheets)
+          }, mirrorSheets ? 60000 : 40000);
+
+          if (!r.ok && r.conflict) {
+            lastSyncError = 'توجد نسخة أحدث على السحابة (تعارض إصدارات — انقر على شارة المزامنة)';
+            refreshSyncStatusUI('error', 'تعارض إصدارات');
+            cloudBusy = false;
+            if (!silent && confirm((r.error || 'توجد تحديثات أحدث على السحابة.') + '\n\nاضغط «موافق» لسحب أحدث نسخة من السحابة الآن، أو «إلغاء» للبقاء على النسخة المحلية.')) {
+              await cloudPull(false, true);
+            }
+            return false;
+          }
+          if (!r.ok) {
+            const msg = r.error || 'فشل الرفع';
+            if (/BUSY/i.test(msg) && attempt < maxAttempts) {
+              await new Promise(res => setTimeout(res, 2000 * attempt));
+              continue;
+            }
+            throw new Error(msg);
+          }
+          markCloudSynced(r.rev, r.updatedAt);
+          if (!silent) showToast(mirrorSheets ? 'تم رفع البيانات وتحديث أوراق Sheets ✓' : 'تم رفع البيانات إلى السحابة ✓', `rev: ${cloudRev}`);
+          return true;
+        } catch (e) {
+          lastErr = e;
+          if (attempt < maxAttempts && navigator.onLine !== false) {
+            refreshSyncStatusUI('busy', `إعادة محاولة (${attempt}/${maxAttempts - 1})...`);
+            await new Promise(res => setTimeout(res, 2000 * attempt));
+            continue;
+          }
+          throw e;
         }
-        return false;
       }
-      if (!r.ok) throw new Error(r.error || 'فشل الرفع');
-      markCloudSynced(r.rev, r.updatedAt);
-      if (!silent) showToast('تم رفع البيانات إلى Google Sheets ✓', `rev: ${cloudRev}`);
-      return true;
+      if (lastErr) throw lastErr;
+      return false;
     } catch (e) {
       lastSyncError = e.message || String(e);
       refreshSyncStatusUI('error', 'غير مزامن (فشل الرفع)');
       if (!silent) alert('تعذّر الرفع إلى السحابة:\n' + (e.message || e));
       return false;
+    } finally {
+      cloudBusy = false;
+      if (pendingPushQueued && isAdmin() && navigator.onLine !== false) {
+        pendingPushQueued = false;
+        clearTimeout(cloudPushTimer);
+        cloudPushTimer = setTimeout(() => { cloudPush(false, true, false); }, 900);
+      }
+    }
+  };
+
+  window.cloudSyncSheetsNow = async function () {
+    if (!state.settings?.cloudUrl || !isAdmin()) return;
+    if (cloudBusy) { showToast('تجري عملية مزامنة حالياً، انتظر لحظة'); return; }
+    if (cloudDirty) { await cloudPush(false, false, true); return; }
+    cloudBusy = true;
+    refreshSyncStatusUI('busy', 'جاري تحديث أوراق Sheets...');
+    try {
+      const r = await cloudCall({ action: 'sync_sheets', force: true }, 60000);
+      if (!r.ok) throw new Error(r.error || 'فشل تحديث الأوراق');
+      markCloudSynced(r.rev, r.updatedAt);
+      showToast('تم تحديث أوراق Google Sheets بالكامل ✓');
+    } catch (e) {
+      lastSyncError = e.message || String(e);
+      refreshSyncStatusUI('error', 'تعذّر تحديث الأوراق');
+      alert('تعذّر تحديث أوراق Sheets:\n' + (e.message || e));
     } finally {
       cloudBusy = false;
     }
@@ -1552,9 +1637,10 @@ window.INITIAL_ASSETS_STATE = null;
   window.manualCloudSync = async function () {
     if (!state.settings?.cloudUrl) { switchTab('settings'); showToast('أدخل رابط خادم Google Apps Script في الإعدادات'); return; }
     if (!isAdmin()) { await cloudPull(false); return; }
+    if (cloudBusy) { showToast('تجري عملية مزامنة حالياً...'); return; }
     refreshSyncStatusUI('busy', 'جاري المزامنة...');
     try {
-      const ping = await cloudCall({ action: 'ping' });
+      const ping = await cloudCall({ action: 'ping' }, 15000);
       if (!ping.ok) throw new Error(ping.error || 'فشل الفحص');
       if (Number(ping.rev || 0) > cloudRev && !cloudDirty) {
         await cloudPull(false, true);
@@ -1562,10 +1648,10 @@ window.INITIAL_ASSETS_STATE = null;
         if (confirm(`توجد تحديثات أحدث على السحابة (rev: ${ping.rev}) وتعديلات محلية غير مرفوعة.\nاضغط «موافق» لسحب أحدث نسخة من السحابة، أو «إلغاء» لرفع نسختك المحلية فوقها.`)) {
           await cloudPull(false, true);
         } else {
-          await cloudPush(true, false);
+          await cloudPush(true, false, false);
         }
       } else if (cloudDirty || cloudRev === 0) {
-        await cloudPush(false, false);
+        await cloudPush(false, false, false);
       } else {
         markCloudSynced(ping.rev, ping.updatedAt);
         showToast('البيانات متزامنة بالكامل ✓', `آخر تحديث: ${lastSyncAt}`);
@@ -1579,9 +1665,11 @@ window.INITIAL_ASSETS_STATE = null;
 
   window.cloudBackupNow = async function () {
     if (!state.settings?.cloudUrl) { alert('أدخل رابط الخادم أولاً.'); return; }
+    if (cloudBusy) { showToast('تجري عملية مزامنة حالياً، انتظر لحظة'); return; }
+    cloudBusy = true;
     refreshSyncStatusUI('busy', 'جاري النسخ...');
     try {
-      const r = await cloudCall({ action: 'backup_now' });
+      const r = await cloudCall({ action: 'backup_now' }, 60000);
       if (!r.ok) throw new Error(r.error || 'فشل النسخ الاحتياطي');
       refreshSyncStatusUI();
       showToast('تم إنشاء نسخة احتياطية على Google Drive ✓', r.backup?.name || '');
@@ -1589,12 +1677,14 @@ window.INITIAL_ASSETS_STATE = null;
       lastSyncError = e.message || String(e);
       refreshSyncStatusUI('error', 'فشل النسخ');
       alert('تعذّر إنشاء النسخة:\n' + (e.message || e));
+    } finally {
+      cloudBusy = false;
     }
   };
 
   function getSyncIntervalSec() {
     const v = Number(state.settings?.syncIntervalSec);
-    return (Number.isFinite(v) && v >= 5 && v <= 300) ? Math.round(v) : 10;
+    return (Number.isFinite(v) && v >= 10 && v <= 300) ? Math.round(v) : 20;
   }
 
   function isBlockingModalOpen() {
@@ -1632,7 +1722,7 @@ window.INITIAL_ASSETS_STATE = null;
       cloudBusy = true;
       let ping = null;
       try {
-        ping = await cloudCall({ action: 'ping' });
+        ping = await cloudCall({ action: 'ping' }, 12000);
       } catch (e) {
         lastSyncError = e.message || 'تعذّر الاتصال بالسحابة';
         refreshSyncStatusUI('error', 'غير مزامن');
@@ -1660,9 +1750,9 @@ window.INITIAL_ASSETS_STATE = null;
       }
 
       if (isAdmin()) {
-        if (cloudDirty) {
+        if (cloudDirty || pendingPushQueued) {
           if (remoteRev <= cloudRev || cloudRev === 0) {
-            await cloudPush(false, true);
+            await cloudPush(false, true, false);
           } else {
             lastSyncError = `توجد تحديثات أحدث على السحابة (rev: ${remoteRev}) مع تعديلات محلية — انقر للمزامنة`;
             refreshSyncStatusUI('error', 'تعارض إصدارات');
@@ -3472,7 +3562,7 @@ window.INITIAL_ASSETS_STATE = null;
     state.settings.companyName = el('setCompanyName').value.trim() || 'شركة 400 للألبسة الجاهزة';
     state.settings.cloudUrl = el('setCloudUrl').value.trim();
     if (el('chkAutoSync')) state.settings.autoSync = Boolean(el('chkAutoSync').checked);
-    if (el('setSyncInterval')) state.settings.syncIntervalSec = Math.max(5, parseInt(el('setSyncInterval').value, 10) || 10);
+    if (el('setSyncInterval')) state.settings.syncIntervalSec = Math.max(10, parseInt(el('setSyncInterval').value, 10) || 20);
     if (el('chkSoundAlerts')) state.settings.soundAlerts = Boolean(el('chkSoundAlerts').checked);
     el('hdrCompanyName').textContent = state.settings.companyName;
     if (state.settings.autoSync !== false && state.settings.cloudUrl) startAutoSyncLoop(false);
