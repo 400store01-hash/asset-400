@@ -104,6 +104,12 @@ body.dark-mode .sync-pill.st-pending{background:rgba(245,158,11,.15)!important;c
 body.dark-mode .sync-pill.st-busy{background:rgba(99,102,241,.2)!important;color:#a5b4fc!important;border-color:rgba(99,102,241,.4)!important}
 body.dark-mode .sync-pill.st-error{background:rgba(239,68,68,.15)!important;color:#fca5a5!important;border-color:rgba(239,68,68,.35)!important}
 body.dark-mode .sync-pill.st-local{background:#1e293b!important;color:#cbd5e1!important;border-color:#334155!important}
+.req-alert-card{position:fixed;bottom:20px;right:20px;z-index:60;max-width:360px;width:calc(100vw - 32px);background:#fff;border:2px solid #f59e0b;border-radius:18px;box-shadow:0 16px 40px rgba(15,23,42,.22);padding:14px 16px;animation:alertSlideIn .28s ease-out}
+.req-alert-card.urgent{border-color:#ef4444;box-shadow:0 16px 40px rgba(239,68,68,.28)}
+@keyframes alertSlideIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes bellRing{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-16deg)}45%{transform:rotate(12deg)}60%{transform:rotate(-10deg)}75%{transform:rotate(5deg)}}
+.bell-ring{animation:bellRing .75s ease-in-out 2}
+body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!important}
 </style>
 </head>
 <body onclick="closeAllDropdowns()">
@@ -350,6 +356,26 @@ body.dark-mode .sync-pill.st-local{background:#1e293b!important;color:#cbd5e1!im
   <div><p id="toastTitle" class="font-bold text-xs">تم بنجاح</p><p id="toastSub" class="text-[11px] text-slate-300"></p></div>
 </div>
 
+<!-- تنبيه فوري عند وصول طلب جديد من الصالات (للمدير العام فقط) -->
+<div id="incomingReqAlert" class="req-alert-card hidden no-print" role="alert">
+  <div class="flex items-start gap-3">
+    <div id="incAlertIconWrap" class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0">
+      <i id="incAlertBell" class="fa-solid fa-bell"></i>
+    </div>
+    <div class="flex-1 min-w-0 text-xs space-y-1">
+      <div class="flex items-center justify-between gap-2">
+        <b id="incAlertTitle" class="text-slate-900 text-[13px]">طلب جديد من الصالات</b>
+        <button type="button" onclick="dismissIncomingReqAlert()" class="text-slate-400 hover:text-slate-700 text-base leading-none" title="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p id="incAlertBody" class="text-slate-600 font-semibold leading-relaxed"></p>
+      <div class="flex flex-wrap items-center gap-1.5 pt-1.5">
+        <button type="button" id="incAlertOpenBtn" onclick="openLatestIncomingReq()" class="btn-primary !py-1 !px-3 !text-[11px]"><i class="fa-solid fa-eye"></i><span>عرض الطلب الآن</span></button>
+        <button type="button" onclick="dismissIncomingReqAlert()" class="btn-soft !py-1 !px-2.5 !text-[11px]">لاحقاً</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="dedicatedPrintArea"></div>
 <datalist id="placesDatalist"></datalist>
 <datalist id="custodiansDatalist"></datalist>
@@ -391,6 +417,7 @@ body.dark-mode .sync-pill.st-local{background:#1e293b!important;color:#cbd5e1!im
         <button type="button" id="hdrBtnExportExcel" onclick="openExactExcelExportModal()" class="btn-emerald" title="تصدير ملف Excel بـ 3 أوراق مطابقة"><i class="fa-solid fa-file-excel"></i><span>تصدير Excel</span></button>
         <button type="button" id="hdrBtnSync" onclick="manualCloudSync()" class="btn-soft !text-sky-700" title="مزامنة الآن مع Google Sheets"><i id="hdrSyncIcon" class="fa-solid fa-cloud-arrow-up text-sky-600"></i><span id="hdrSyncText">مزامنة</span></button>
         <button type="button" onclick="openItemModal(null)" class="btn-primary"><i class="fa-solid fa-plus"></i><span>إضافة صنف</span></button>
+        <button type="button" id="hdrBtnSound" onclick="toggleSoundAlerts()" class="btn-soft" title="التنبيه الصوتي لطلبات الصالات: مفعّل"><i id="soundIcon" class="fa-solid fa-bell text-amber-600"></i></button>
         <button type="button" onclick="toggleThemeMode()" class="btn-soft" title="تبديل المظهر"><i id="themeIcon" class="fa-solid fa-moon text-indigo-600"></i></button>
         <button type="button" id="btnLockApp" onclick="lockAndSwitchUser()" class="hidden btn-danger" title="قفل / تبديل المستخدم"><i class="fa-solid fa-lock"></i><span>قفل</span></button>
       </div>
@@ -921,6 +948,10 @@ body.dark-mode .sync-pill.st-local{background:#1e293b!important;color:#cbd5e1!im
               </select>
             </div>
           </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/60 border border-amber-200 rounded-xl px-3 py-2">
+            <label class="flex items-center gap-2 font-bold text-amber-950"><input type="checkbox" id="chkSoundAlerts" onchange="saveGeneralSettings()" class="w-4 h-4 accent-amber-600"><span>تنبيه صوتي فوري عند وصول طلب جديد من الصالات</span></label>
+            <button type="button" onclick="testAlertSound()" class="btn-soft !py-1 !text-[11px] !text-amber-800"><i class="fa-solid fa-volume-high text-amber-600"></i><span>تجربة الصوت</span></button>
+          </div>
           <div class="flex flex-wrap gap-1.5 pt-1">
             <button type="button" onclick="cloudPing()" class="btn-soft !text-sky-700"><i class="fa-solid fa-plug text-sky-600"></i><span>فحص الاتصال</span></button>
             <button type="button" onclick="cloudPull(false)" class="btn-soft !text-indigo-700"><i class="fa-solid fa-cloud-arrow-down text-indigo-600"></i><span>سحب من السحابة</span></button>
@@ -1176,7 +1207,8 @@ window.INITIAL_ASSETS_STATE = null;
         authEnabled: false,
         cloudUrl: "https://script.google.com/macros/s/AKfycbzWVDnwQGCgKYB8UCIuzntCDMjNNin7Fpgx0nTkMVO88-7ayt3gzZUwhiZ_YB3pFWwbhA/exec",
         autoSync: true,
-        syncIntervalSec: 10
+        syncIntervalSec: 10,
+        soundAlerts: true
       },
       barcodeRule: defaultBarcodeRule(),
       depYears: [2024, 2025],
@@ -1217,6 +1249,11 @@ window.INITIAL_ASSETS_STATE = null;
   let cloudPushTimer = null;
   let autoSyncTimer = null;
   let cloudBusy = false;
+  let audioCtx = null;
+  let knownHallPendingIds = null;
+  let latestIncomingReqId = null;
+  let titleFlashTimer = null;
+  const BASE_DOC_TITLE = document.title || 'منظومة جرد الثوابت — Pro ERP';
 
   const el = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -1444,23 +1481,40 @@ window.INITIAL_ASSETS_STATE = null;
     return data;
   }
 
-  function applyCloudState(remoteState, rev, updatedAt) {
+  function applyCloudState(remoteState, rev, updatedAt, checkAlerts = false) {
     const localUrl = state.settings?.cloudUrl || '';
     const localTheme = state.settings?.theme || 'light';
     const localAuto = state.settings?.autoSync !== false;
     const localInterval = getSyncIntervalSec();
+    const localSound = state.settings?.soundAlerts !== false;
+    const prevKnown = knownHallPendingIds;
+
     state = remoteState;
     if (!state.settings) state.settings = {};
     if (!state.settings.cloudUrl && localUrl) state.settings.cloudUrl = localUrl;
     state.settings.theme = localTheme;
     state.settings.autoSync = localAuto;
+    state.settings.soundAlerts = localSound;
     if (!state.settings.syncIntervalSec) state.settings.syncIntervalSec = localInterval;
     if (!state.barcodeRule) state.barcodeRule = defaultBarcodeRule();
     if (!state.depYears) state.depYears = [2024, 2025];
+
+    const pendingHallNow = getPendingHallRequests(state);
+    let newlyArrived = [];
+    if (checkAlerts && isAdmin() && prevKnown !== null) {
+      newlyArrived = pendingHallNow.filter(r => !prevKnown.has(r.id));
+    }
+    seedKnownHallRequests(state);
+
     saveStateLocalOnly();
     updateAuthUI();
     renderAll();
     markCloudSynced(rev, updatedAt);
+
+    if (newlyArrived.length > 0) {
+      notifyIncomingHallRequests(newlyArrived);
+    }
+    return newlyArrived;
   }
 
   function scheduleCloudPush() {
@@ -1491,7 +1545,7 @@ window.INITIAL_ASSETS_STATE = null;
     }
   };
 
-  window.cloudPull = async function (silent) {
+  window.cloudPull = async function (silent, checkAlerts = false) {
     if (!state.settings?.cloudUrl) { if (!silent) alert('أدخل رابط الخادم في الإعدادات أولاً.'); return false; }
     refreshSyncStatusUI('busy', 'جاري السحب...');
     try {
@@ -1504,9 +1558,10 @@ window.INITIAL_ASSETS_STATE = null;
         }
         throw new Error(r.error || 'فشل السحب');
       }
-      if (r.state) applyCloudState(r.state, r.rev, r.updatedAt);
-      if (!silent) showToast('تم سحب أحدث البيانات من السحابة ✓', `rev: ${r.rev}`);
-      return true;
+      let arrived = [];
+      if (r.state) arrived = applyCloudState(r.state, r.rev, r.updatedAt, Boolean(checkAlerts));
+      if (!silent && !arrived.length) showToast('تم سحب أحدث البيانات من السحابة ✓', `rev: ${r.rev}`);
+      return { ok: true, arrived };
     } catch (e) {
       lastSyncError = e.message || String(e);
       refreshSyncStatusUI('error', 'غير مزامن (فشل السحب)');
@@ -1553,10 +1608,10 @@ window.INITIAL_ASSETS_STATE = null;
       const ping = await cloudCall({ action: 'ping' });
       if (!ping.ok) throw new Error(ping.error || 'فشل الفحص');
       if (Number(ping.rev || 0) > cloudRev && !cloudDirty) {
-        await cloudPull(false);
+        await cloudPull(false, true);
       } else if (Number(ping.rev || 0) > cloudRev && cloudDirty) {
         if (confirm(`توجد تحديثات أحدث على السحابة (rev: ${ping.rev}) وتعديلات محلية غير مرفوعة.\nاضغط «موافق» لسحب أحدث نسخة من السحابة، أو «إلغاء» لرفع نسختك المحلية فوقها.`)) {
-          await cloudPull(false);
+          await cloudPull(false, true);
         } else {
           await cloudPush(true, false);
         }
@@ -1605,7 +1660,9 @@ window.INITIAL_ASSETS_STATE = null;
   function scheduleNextAutoSyncTick() {
     stopAutoSyncLoop();
     if (!state.settings?.cloudUrl || state.settings.autoSync === false) return;
-    autoSyncTimer = setTimeout(() => { runAutoSyncTick(); }, getSyncIntervalSec() * 1000);
+    const baseSec = getSyncIntervalSec();
+    const waitSec = (document.hidden && isAdmin()) ? Math.max(baseSec, 15) : baseSec;
+    autoSyncTimer = setTimeout(() => { runAutoSyncTick(); }, waitSec * 1000);
   }
 
   function startAutoSyncLoop(immediate) {
@@ -1619,7 +1676,8 @@ window.INITIAL_ASSETS_STATE = null;
     stopAutoSyncLoop();
     try {
       if (!state.settings?.cloudUrl || state.settings.autoSync === false) return;
-      if (navigator.onLine === false || document.hidden || cloudBusy || isBlockingModalOpen()) return;
+      if (navigator.onLine === false || cloudBusy || isBlockingModalOpen()) return;
+      if (document.hidden && !isAdmin()) return;
       if (state.settings.authEnabled && state.users.length > 0 && !currentUser) return;
 
       cloudBusy = true;
@@ -1662,8 +1720,10 @@ window.INITIAL_ASSETS_STATE = null;
             refreshSyncStatusUI('error', 'تعارض إصدارات');
           }
         } else if (remoteRev > cloudRev) {
-          const pulled = await cloudPull(true);
-          if (pulled) showToast('تم استلام تحديثات جديدة من السحابة ✓', `الإصدار rev: ${remoteRev}`);
+          const pulled = await cloudPull(true, true);
+          if (pulled && pulled.ok && (!pulled.arrived || !pulled.arrived.length)) {
+            showToast('تم استلام تحديثات جديدة من السحابة ✓', `الإصدار rev: ${remoteRev}`);
+          }
         } else if (remoteRev > 0) {
           markCloudSynced(remoteRev, ping.updatedAt);
         } else {
@@ -1690,6 +1750,181 @@ window.INITIAL_ASSETS_STATE = null;
       startAutoSyncLoop(true);
     }
   });
+
+  // ---------- محرك التنبيه الصوتي الفوري لطلبات الصالات (للمدير العام فقط) ----------
+  function getPendingHallRequests(st) {
+    return (st?.requests || []).filter(r => r.status === 'submitted' && (r.origin || 'hall') !== 'admin');
+  }
+
+  function seedKnownHallRequests(st) {
+    knownHallPendingIds = new Set(getPendingHallRequests(st).map(r => r.id));
+  }
+
+  function ensureAudioContext() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function unlockAudioOnGesture() {
+    ensureAudioContext();
+  }
+  window.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
+  window.addEventListener('keydown', unlockAudioOnGesture, { passive: true });
+
+  function playAlertTone(isUrgent) {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime + 0.02;
+      const seq = isUrgent
+        ? [
+            { f: 880, t: 0.00, d: 0.16, g: 0.24 },
+            { f: 1174.66, t: 0.14, d: 0.16, g: 0.24 },
+            { f: 1396.91, t: 0.28, d: 0.28, g: 0.26 },
+            { f: 880, t: 0.62, d: 0.16, g: 0.24 },
+            { f: 1174.66, t: 0.76, d: 0.16, g: 0.24 },
+            { f: 1396.91, t: 0.90, d: 0.34, g: 0.26 }
+          ]
+        : [
+            { f: 880, t: 0.00, d: 0.20, g: 0.22 },
+            { f: 1174.66, t: 0.16, d: 0.36, g: 0.24 }
+          ];
+      seq.forEach(n => {
+        const osc = ctx.createOscillator();
+        const over = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        over.type = 'triangle';
+        osc.frequency.setValueAtTime(n.f, now + n.t);
+        over.frequency.setValueAtTime(n.f * 2, now + n.t);
+        gain.gain.setValueAtTime(0.0001, now + n.t);
+        gain.gain.exponentialRampToValueAtTime(n.g, now + n.t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+        const overGain = ctx.createGain();
+        overGain.gain.setValueAtTime(0.18, now + n.t);
+        osc.connect(gain);
+        over.connect(overGain);
+        overGain.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + n.t);
+        over.start(now + n.t);
+        osc.stop(now + n.t + n.d + 0.03);
+        over.stop(now + n.t + n.d + 0.03);
+      });
+    } catch (_) {}
+  }
+
+  function startTitleFlash(label) {
+    stopTitleFlash();
+    let flip = false;
+    document.title = label;
+    titleFlashTimer = setInterval(() => {
+      flip = !flip;
+      document.title = flip ? BASE_DOC_TITLE : label;
+    }, 1100);
+  }
+
+  function stopTitleFlash() {
+    if (titleFlashTimer) { clearInterval(titleFlashTimer); titleFlashTimer = null; }
+    document.title = BASE_DOC_TITLE;
+  }
+
+  window.addEventListener('focus', () => {
+    if (titleFlashTimer) setTimeout(stopTitleFlash, 2500);
+  });
+
+  function updateSoundUI() {
+    const on = state.settings?.soundAlerts !== false;
+    const btn = el('hdrBtnSound'), ic = el('soundIcon');
+    if (btn) btn.title = on ? 'التنبيه الصوتي لطلبات الصالات: مفعّل (انقر للكتم)' : 'التنبيه الصوتي لطلبات الصالات: مكتوم (انقر للتفعيل)';
+    if (ic) ic.className = on ? 'fa-solid fa-bell text-amber-600' : 'fa-solid fa-bell-slash text-slate-400';
+    if (el('chkSoundAlerts')) el('chkSoundAlerts').checked = on;
+  }
+
+  window.toggleSoundAlerts = function () {
+    state.settings.soundAlerts = !(state.settings.soundAlerts !== false);
+    updateSoundUI();
+    saveState(true);
+    if (state.settings.soundAlerts) {
+      playAlertTone(false);
+      showToast('تم تفعيل التنبيه الصوتي لطلبات الصالات ✓');
+    } else {
+      showToast('تم كتم التنبيه الصوتي');
+    }
+  };
+
+  window.testAlertSound = function () {
+    playAlertTone(false);
+    const bell = el('soundIcon');
+    if (bell) { bell.classList.remove('bell-ring'); void bell.offsetWidth; bell.classList.add('bell-ring'); }
+    showToast('تم تشغيل صوت التنبيه التجريبي ✓', 'سيعمل هذا الصوت تلقائياً فور وصول أي طلب جديد من الصالات');
+  };
+
+  function notifyIncomingHallRequests(newReqs) {
+    if (!isAdmin() || !newReqs || !newReqs.length) return;
+    const hasUrgent = newReqs.some(r => r.priority === 'urgent');
+    if (state.settings?.soundAlerts !== false) {
+      playAlertTone(hasUrgent);
+    }
+
+    const first = newReqs[0];
+    latestIncomingReqId = newReqs.length === 1 ? first.id : null;
+    const secLabel = getReqSingleLabel(first.type, 'hall');
+
+    const card = el('incomingReqAlert');
+    const iconWrap = el('incAlertIconWrap');
+    const bell = el('incAlertBell');
+    const hdrBell = el('soundIcon');
+    if (card) {
+      card.classList.toggle('urgent', hasUrgent);
+      card.classList.remove('hidden');
+    }
+    if (iconWrap) {
+      iconWrap.className = hasUrgent
+        ? 'w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-lg shrink-0'
+        : 'w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0';
+    }
+    if (bell) { bell.classList.remove('bell-ring'); void bell.offsetWidth; bell.classList.add('bell-ring'); }
+    if (hdrBell) { hdrBell.classList.remove('bell-ring'); void hdrBell.offsetWidth; hdrBell.classList.add('bell-ring'); }
+
+    if (el('incAlertTitle')) {
+      el('incAlertTitle').textContent = newReqs.length === 1
+        ? `${hasUrgent ? '🚨 طلب عاجل' : '🔔 طلب جديد'} من «${first.place || 'صالة'}»`
+        : `${hasUrgent ? '🚨' : '🔔'} وصلت ${newReqs.length} طلبات جديدة من الصالات`;
+    }
+    if (el('incAlertBody')) {
+      el('incAlertBody').textContent = newReqs.length === 1
+        ? `#${first.id} — ${secLabel}: ${first.title}${first.by ? ' (بواسطة: ' + first.by + ')' : ''}`
+        : newReqs.slice(0, 3).map(r => `• ${r.place}: ${r.title}`).join('  |  ');
+    }
+    if (el('incAlertOpenBtn')) {
+      el('incAlertOpenBtn').innerHTML = `<i class="fa-solid fa-eye"></i><span>${newReqs.length === 1 ? 'فتح الطلب #' + first.id : 'عرض كل الطلبات'}</span>`;
+    }
+
+    startTitleFlash(`🔔 (${newReqs.length}) طلب جديد — ${BASE_DOC_TITLE}`);
+  }
+
+  window.dismissIncomingReqAlert = function () {
+    el('incomingReqAlert')?.classList.add('hidden');
+    stopTitleFlash();
+  };
+
+  window.openLatestIncomingReq = function () {
+    dismissIncomingReqAlert();
+    if (latestIncomingReqId) {
+      openRequestsSection('ALL');
+      openRequestDetail(latestIncomingReqId);
+    } else {
+      openRequestsSection('ALL');
+    }
+  };
 
   // ---------- Toast & Modals ----------
   let toastTimer = null;
@@ -3206,7 +3441,9 @@ window.INITIAL_ASSETS_STATE = null;
     const enabled = Boolean(state.settings.authEnabled && state.users.length > 0), pill = el('activeUserPill'), lockBtn = el('btnLockApp');
     if (!enabled) { pill.className = 'bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full'; pill.textContent = 'وصول مفتوح (بلا حماية)'; lockBtn.classList.add('hidden'); }
     else if (currentUser) { pill.className = currentUser.role === 'admin' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full' : 'bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full'; pill.textContent = (currentUser.role === 'admin' ? 'مدير: ' : 'مكان: ') + currentUser.name; lockBtn.classList.remove('hidden'); }
-    ['nav-dashboard', 'nav-halls', 'nav-settings', 'nav-detailed', 'nav-summary', 'nav-barcode-rules', 'hdrBtnImportExcel', 'hdrBtnExportExcel'].forEach(id => el(id)?.classList.toggle('hidden', !isAdmin()));
+    ['nav-dashboard', 'nav-halls', 'nav-settings', 'nav-detailed', 'nav-summary', 'nav-barcode-rules', 'hdrBtnImportExcel', 'hdrBtnExportExcel', 'hdrBtnSound'].forEach(id => el(id)?.classList.toggle('hidden', !isAdmin()));
+    if (!isAdmin()) dismissIncomingReqAlert();
+    updateSoundUI();
     syncRoleLabels();
   }
 
@@ -3248,7 +3485,7 @@ window.INITIAL_ASSETS_STATE = null;
     state.users = rem; if (!state.users.length) state.settings.authEnabled = false;
     saveState(); renderSettings(); updateAuthUI();
   };
-  window.lockAndSwitchUser = function () { stopAutoSyncLoop(); currentUser = null; sessionPassword = ''; el('loginPasswordInput').value = ''; el('loginErrorMsg').classList.add('hidden'); showModal('loginModal'); setTimeout(() => el('loginPasswordInput').focus(), 60); };
+  window.lockAndSwitchUser = function () { stopAutoSyncLoop(); dismissIncomingReqAlert(); knownHallPendingIds = null; currentUser = null; sessionPassword = ''; el('loginPasswordInput').value = ''; el('loginErrorMsg').classList.add('hidden'); showModal('loginModal'); setTimeout(() => el('loginPasswordInput').focus(), 60); };
   window.verifyLoginPassword = async function () {
     const pw = el('loginPasswordInput').value.trim();
     if (!pw) { el('loginErrorMsg').classList.remove('hidden'); return; }
@@ -3282,7 +3519,7 @@ window.INITIAL_ASSETS_STATE = null;
     u = state.users.find(x => x.password === pw);
     if (!u) { el('loginErrorMsg').classList.remove('hidden'); el('loginPasswordInput').select(); return; }
     sessionPassword = pw;
-    currentUser = u; hideModal('loginModal'); updateAuthUI(); switchTab(isAdmin() ? 'dashboard' : 'items'); renderAll(); startAutoSyncLoop(false); showToast('أهلاً بك، ' + u.name);
+    currentUser = u; seedKnownHallRequests(state); hideModal('loginModal'); updateAuthUI(); switchTab(isAdmin() ? 'dashboard' : 'items'); renderAll(); startAutoSyncLoop(false); showToast('أهلاً بك، ' + u.name);
   };
   function renderSettings() {
     el('chkEnableAuth').checked = Boolean(state.settings.authEnabled);
@@ -3290,6 +3527,7 @@ window.INITIAL_ASSETS_STATE = null;
     el('setCloudUrl').value = state.settings.cloudUrl || '';
     if (el('chkAutoSync')) el('chkAutoSync').checked = state.settings.autoSync !== false;
     if (el('setSyncInterval')) el('setSyncInterval').value = String(getSyncIntervalSec());
+    updateSoundUI();
     refreshSyncStatusUI();
     const places = [...new Set(state.places.map(p => p.name).concat(state.items.map(i => i.place).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'ar'));
     el('setUserPlace').innerHTML = places.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
@@ -3300,10 +3538,11 @@ window.INITIAL_ASSETS_STATE = null;
     state.settings.cloudUrl = el('setCloudUrl').value.trim();
     if (el('chkAutoSync')) state.settings.autoSync = Boolean(el('chkAutoSync').checked);
     if (el('setSyncInterval')) state.settings.syncIntervalSec = Math.max(5, parseInt(el('setSyncInterval').value, 10) || 10);
+    if (el('chkSoundAlerts')) state.settings.soundAlerts = Boolean(el('chkSoundAlerts').checked);
     el('hdrCompanyName').textContent = state.settings.companyName;
     if (state.settings.autoSync !== false && state.settings.cloudUrl) startAutoSyncLoop(false);
     else stopAutoSyncLoop();
-    saveState(); refreshSyncStatusUI(); showToast('تم حفظ الإعدادات ✓');
+    updateSoundUI(); saveState(); refreshSyncStatusUI(); showToast('تم حفظ الإعدادات ✓');
   };
 
   // ---------- الطباعة والملصقات والنسخ الاحتياطي ----------
@@ -3848,6 +4087,7 @@ window.INITIAL_ASSETS_STATE = null;
     state = await loadState();
     if (!state.depYears) state = defaultState();
     if (!state.barcodeRule) state.barcodeRule = defaultBarcodeRule();
+    seedKnownHallRequests(state);
     applyTheme();
     updateAuthUI();
     refreshSyncStatusUI();
