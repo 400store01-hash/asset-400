@@ -1,7 +1,0 @@
-/* شريط الانتظار أعلى الصفحة أثناء الاتصال بالخادم */
-#a400-bar { position: fixed; top: 0; inset-inline: 0; height: 3px; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity .2s; background: linear-gradient(90deg, transparent, #2563eb, transparent); background-size: 40% 100%; background-repeat: no-repeat; }
-#a400-bar.on { opacity: 1; animation: a400-slide 1.1s linear infinite; }
-@keyframes a400-slide { from { background-position: -40% 0; } to { background-position: 140% 0; } }
-body[aria-busy="true"] { cursor: progress; }
-@media print { #a400-bar { display: none !important; } }
-@media (prefers-reduced-motion: reduce) { #a400-bar.on { animation: none; background: #2563eb; } }
