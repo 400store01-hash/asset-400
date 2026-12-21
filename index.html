@@ -85,6 +85,25 @@ button,select,label,[onclick]{cursor:pointer;transition:all .15s ease}
   .no-print,#mainAppWrapper,.modal-backdrop,#appToast{display:none!important}
   #dedicatedPrintArea{display:block!important;width:100%!important}
 }
+.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:9999px;font-size:11px;font-weight:800;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;white-space:nowrap;cursor:pointer;transition:all .15s ease}
+.sync-pill:hover{filter:brightness(.97)}
+.sync-pill.st-synced{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.sync-pill.st-pending{background:#fffbeb;color:#b45309;border-color:#fcd34d}
+.sync-pill.st-busy{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
+.sync-pill.st-error{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.sync-pill.st-local{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+.sync-dot{width:8px;height:8px;border-radius:9999px;display:inline-block;flex:none}
+.st-synced .sync-dot{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.22)}
+.st-pending .sync-dot{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.25);animation:syncPulse 1.4s infinite}
+.st-busy .sync-dot{background:#4f46e5;animation:syncPulse .8s infinite}
+.st-error .sync-dot{background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.22)}
+.st-local .sync-dot{background:#94a3b8}
+@keyframes syncPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+body.dark-mode .sync-pill.st-synced{background:rgba(16,185,129,.15)!important;color:#6ee7b7!important;border-color:rgba(16,185,129,.35)!important}
+body.dark-mode .sync-pill.st-pending{background:rgba(245,158,11,.15)!important;color:#fcd34d!important;border-color:rgba(245,158,11,.35)!important}
+body.dark-mode .sync-pill.st-busy{background:rgba(99,102,241,.2)!important;color:#a5b4fc!important;border-color:rgba(99,102,241,.4)!important}
+body.dark-mode .sync-pill.st-error{background:rgba(239,68,68,.15)!important;color:#fca5a5!important;border-color:rgba(239,68,68,.35)!important}
+body.dark-mode .sync-pill.st-local{background:#1e293b!important;color:#cbd5e1!important;border-color:#334155!important}
 </style>
 </head>
 <body onclick="closeAllDropdowns()">
@@ -349,6 +368,11 @@ button,select,label,[onclick]{cursor:pointer;transition:all .15s ease}
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="font-black text-sm text-slate-900">منظومة جرد الثوابت — Pro ERP</h1>
             <span id="activeUserPill" class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full">وصول مفتوح (بلا حماية)</span>
+            <button type="button" id="syncStatusPill" onclick="manualCloudSync()" class="sync-pill st-local" title="انقر للمزامنة مع Google Sheets">
+              <span class="sync-dot"></span>
+              <span id="syncStatusLabel">جاري التحقق...</span>
+              <span id="syncStatusTime" class="mono text-[10px] opacity-75"></span>
+            </button>
           </div>
           <div class="flex items-center gap-2 text-[11px] text-slate-500 font-semibold">
             <span id="hdrCompanyName">شركة 400 للألبسة الجاهزة</span>
@@ -365,6 +389,7 @@ button,select,label,[onclick]{cursor:pointer;transition:all .15s ease}
         </div>
         <button type="button" id="hdrBtnImportExcel" onclick="document.getElementById('excelImportInput').click()" class="btn-soft !text-indigo-700" title="استيراد ملف جرد ثوابت Excel"><i class="fa-solid fa-file-import text-indigo-600"></i><span>استيراد Excel</span></button>
         <button type="button" id="hdrBtnExportExcel" onclick="openExactExcelExportModal()" class="btn-emerald" title="تصدير ملف Excel بـ 3 أوراق مطابقة"><i class="fa-solid fa-file-excel"></i><span>تصدير Excel</span></button>
+        <button type="button" id="hdrBtnSync" onclick="manualCloudSync()" class="btn-soft !text-sky-700" title="مزامنة الآن مع Google Sheets"><i id="hdrSyncIcon" class="fa-solid fa-cloud-arrow-up text-sky-600"></i><span id="hdrSyncText">مزامنة</span></button>
         <button type="button" onclick="openItemModal(null)" class="btn-primary"><i class="fa-solid fa-plus"></i><span>إضافة صنف</span></button>
         <button type="button" onclick="toggleThemeMode()" class="btn-soft" title="تبديل المظهر"><i id="themeIcon" class="fa-solid fa-moon text-indigo-600"></i></button>
         <button type="button" id="btnLockApp" onclick="lockAndSwitchUser()" class="hidden btn-danger" title="قفل / تبديل المستخدم"><i class="fa-solid fa-lock"></i><span>قفل</span></button>
@@ -882,7 +907,15 @@ button,select,label,[onclick]{cursor:pointer;transition:all .15s ease}
         <div class="erp-card p-5 space-y-3 text-xs">
           <h2 class="font-black text-sm text-slate-900 flex items-center gap-2"><i class="fa-solid fa-sliders text-indigo-600"></i><span>الإعدادات العامة</span></h2>
           <div><label class="block font-bold text-slate-700 mb-1">اسم الشركة</label><input type="text" id="setCompanyName" onchange="saveGeneralSettings()" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold outline-none"></div>
-          <div><label class="block font-bold text-slate-700 mb-1">رابط المزامنة السحابية (اختياري للتطوير لاحقاً)</label><input type="url" id="setCloudUrl" dir="ltr" onchange="saveGeneralSettings()" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono outline-none"></div>
+          <div><label class="block font-bold text-slate-700 mb-1">رابط خادم Google Apps Script (Web App URL)</label><input type="url" id="setCloudUrl" dir="ltr" onchange="saveGeneralSettings()" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono outline-none"></div>
+          <label class="flex items-center gap-2 font-bold text-slate-700"><input type="checkbox" id="chkAutoSync" onchange="saveGeneralSettings()" class="w-4 h-4 accent-indigo-600"><span>مزامنة تلقائية مع Google Sheets عند كل حفظ</span></label>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" onclick="cloudPing()" class="btn-soft !text-sky-700"><i class="fa-solid fa-plug text-sky-600"></i><span>فحص الاتصال</span></button>
+            <button type="button" onclick="cloudPull(false)" class="btn-soft !text-indigo-700"><i class="fa-solid fa-cloud-arrow-down text-indigo-600"></i><span>سحب من السحابة</span></button>
+            <button type="button" onclick="cloudPush(true, false)" class="btn-emerald"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع الكل إلى السحابة</span></button>
+            <button type="button" onclick="cloudBackupNow()" class="btn-soft !text-amber-700"><i class="fa-solid fa-shield-halved text-amber-600"></i><span>نسخة Drive الآن</span></button>
+          </div>
+          <div id="cloudStatusBox" class="text-[11px] font-bold text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">جاهز للمزامنة مع Google Sheets</div>
           <div class="pt-1">
             <button type="button" onclick="switchTab('barcode-rules')" class="btn-soft !text-indigo-700"><i class="fa-solid fa-barcode text-indigo-600"></i><span>فتح منشئ قواعد الباركود</span></button>
           </div>
@@ -1129,7 +1162,8 @@ window.INITIAL_ASSETS_STATE = null;
         companyName: 'شركة 400 للألبسة الجاهزة',
         theme: 'light',
         authEnabled: false,
-        cloudUrl: "https://script.google.com/macros/s/AKfycbzWVDnwQGCgKYB8UCIuzntCDMjNNin7Fpgx0nTkMVO88-7ayt3gzZUwhiZ_YB3pFWwbhA/exec"
+        cloudUrl: "https://script.google.com/macros/s/AKfycbzWVDnwQGCgKYB8UCIuzntCDMjNNin7Fpgx0nTkMVO88-7ayt3gzZUwhiZ_YB3pFWwbhA/exec",
+        autoSync: true
       },
       barcodeRule: defaultBarcodeRule(),
       depYears: [2024, 2025],
@@ -1162,6 +1196,13 @@ window.INITIAL_ASSETS_STATE = null;
   let pendingImportData = null;
   let draftRule = null;
   let autoRegenTimer = null;
+  let sessionPassword = '';
+  let cloudRev = Number(localStorage.getItem('assets400_cloud_rev') || 0);
+  let cloudDirty = localStorage.getItem('assets400_cloud_dirty') === '1';
+  let lastSyncAt = localStorage.getItem('assets400_last_sync_at') || '';
+  let lastSyncError = '';
+  let cloudPushTimer = null;
+  let cloudBusy = false;
 
   const el = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -1231,11 +1272,22 @@ window.INITIAL_ASSETS_STATE = null;
       req.onerror = e => rej(e.target.error);
     });
   }
-  async function saveState() {
+  async function saveStateLocalOnly() {
     try {
       const db = await openDB();
       await new Promise(res => { const tx = db.transaction(DB_STORE, 'readwrite'); tx.objectStore(DB_STORE).put(state, 'main'); tx.oncomplete = () => res(); tx.onerror = () => res(); });
     } catch (_) {}
+  }
+  async function saveState(skipCloud) {
+    await saveStateLocalOnly();
+    if (!skipCloud) {
+      setCloudDirty(true);
+      if (isAdmin() && state.settings.cloudUrl && state.settings.autoSync !== false && navigator.onLine !== false) {
+        scheduleCloudPush();
+      } else {
+        refreshSyncStatusUI();
+      }
+    }
   }
   async function loadState() {
     try {
@@ -1246,6 +1298,277 @@ window.INITIAL_ASSETS_STATE = null;
     if (window.INITIAL_ASSETS_STATE) return window.INITIAL_ASSETS_STATE;
     return defaultState();
   }
+  // ---------- محرك المزامنة السحابية وبيان حالة المزامنة ----------
+  function setCloudDirty(dirty) {
+    cloudDirty = Boolean(dirty);
+    try { localStorage.setItem('assets400_cloud_dirty', cloudDirty ? '1' : '0'); } catch (_) {}
+  }
+
+  function markCloudSynced(rev, updatedAt) {
+    if (rev != null) {
+      cloudRev = Number(rev) || 0;
+      try { localStorage.setItem('assets400_cloud_rev', String(cloudRev)); } catch (_) {}
+    }
+    lastSyncAt = updatedAt || nowLabel();
+    lastSyncError = '';
+    setCloudDirty(false);
+    try { localStorage.setItem('assets400_last_sync_at', lastSyncAt); } catch (_) {}
+    refreshSyncStatusUI();
+  }
+
+  function refreshSyncStatusUI(overrideMode, overrideText) {
+    const pill = el('syncStatusPill'), lbl = el('syncStatusLabel'), tm = el('syncStatusTime');
+    const ic = el('hdrSyncIcon'), tx = el('hdrSyncText'), box = el('cloudStatusBox');
+    const hasUrl = Boolean((state.settings?.cloudUrl || '').trim());
+    const online = navigator.onLine !== false;
+
+    let mode = overrideMode || '';
+    let label = overrideText || '';
+    let detail = '';
+    let shortTime = '';
+
+    if (mode === 'busy') {
+      label = label || 'جاري المزامنة...';
+      detail = label;
+    } else if (!hasUrl) {
+      mode = 'local';
+      label = 'غير مزامن (محلي فقط)';
+      detail = 'البيانات محفوظة محلياً فقط — أدخل رابط Google Apps Script في الإعدادات لتفعيل المزامنة.';
+    } else if (!online) {
+      mode = 'error';
+      label = cloudDirty ? 'غير مزامن — بلا إنترنت' : 'غير متصل بالإنترنت';
+      detail = cloudDirty
+        ? 'توجد تعديلات محلية لم تُرفع بعد لانقطاع الإنترنت — ستُزامَن تلقائياً عند عودة الاتصال.'
+        : `لا يوجد اتصال بالإنترنت حالياً.${lastSyncAt ? ' آخر مزامنة: ' + lastSyncAt : ''}`;
+    } else if (mode === 'error' || lastSyncError) {
+      mode = 'error';
+      label = label || 'غير مزامن (فشل الاتصال)';
+      detail = lastSyncError ? `تعذّرت المزامنة: ${lastSyncError}` : 'تعذّر الاتصال بالسحابة — انقر لإعادة المحاولة.';
+    } else if (cloudDirty) {
+      mode = 'pending';
+      label = 'غير مزامن (تعديلات بانتظار الرفع)';
+      detail = `توجد تعديلات محلية غير مرفوعة إلى Google Sheets بعد. انقر للمزامنة الآن.${lastSyncAt ? ' آخر مزامنة: ' + lastSyncAt : ''}`;
+    } else if (lastSyncAt || cloudRev > 0) {
+      mode = 'synced';
+      label = 'متزامن ✓';
+      shortTime = lastSyncAt ? lastSyncAt.slice(11, 16) : '';
+      detail = `متزامن مع Google Sheets ✓${lastSyncAt ? ' — آخر مزامنة: ' + lastSyncAt : ''}${cloudRev ? ' (الإصدار rev: ' + cloudRev + ')' : ''}`;
+    } else {
+      mode = 'pending';
+      label = 'غير مزامن بعد';
+      detail = 'تم ضبط رابط السحابة لكن لم تتم المزامنة بعد — اضغط «مزامنة» للاتصال بـ Google Sheets.';
+    }
+
+    if (pill) {
+      pill.className = 'sync-pill st-' + mode;
+      pill.title = detail + ' — انقر للمزامنة الآن';
+    }
+    if (lbl) lbl.textContent = label;
+    if (tm) tm.textContent = shortTime ? `(${shortTime})` : '';
+
+    if (tx) tx.textContent = mode === 'busy' ? 'جاري...' : (mode === 'pending' || mode === 'error' ? 'مزامنة الآن' : 'مزامنة');
+    if (ic) {
+      ic.className = mode === 'busy'
+        ? 'fa-solid fa-spinner fa-spin text-indigo-600'
+        : mode === 'synced'
+        ? 'fa-solid fa-circle-check text-emerald-600'
+        : mode === 'pending'
+        ? 'fa-solid fa-clock text-amber-600'
+        : mode === 'error'
+        ? 'fa-solid fa-triangle-exclamation text-rose-600'
+        : 'fa-solid fa-cloud-arrow-up text-sky-600';
+    }
+    if (box) {
+      const boxCls = mode === 'synced'
+        ? 'text-[11.5px] font-bold rounded-xl px-3 py-2 border bg-emerald-50 text-emerald-900 border-emerald-200'
+        : mode === 'pending'
+        ? 'text-[11.5px] font-bold rounded-xl px-3 py-2 border bg-amber-50 text-amber-900 border-amber-200'
+        : mode === 'error'
+        ? 'text-[11.5px] font-bold rounded-xl px-3 py-2 border bg-rose-50 text-rose-900 border-rose-200'
+        : mode === 'busy'
+        ? 'text-[11.5px] font-bold rounded-xl px-3 py-2 border bg-indigo-50 text-indigo-900 border-indigo-200'
+        : 'text-[11.5px] font-bold rounded-xl px-3 py-2 border bg-slate-50 text-slate-600 border-slate-200';
+      box.className = boxCls;
+      box.textContent = detail;
+    }
+  }
+
+  function setSyncIndicator(mode, text) {
+    if (mode === 'busy') refreshSyncStatusUI('busy', text);
+    else if (mode === 'ok') { lastSyncError = ''; refreshSyncStatusUI('synced', text); }
+    else if (mode === 'err') { lastSyncError = text || 'خطأ في المزامنة'; refreshSyncStatusUI('error', 'غير مزامن'); }
+    else refreshSyncStatusUI();
+  }
+
+  window.addEventListener('online', () => {
+    lastSyncError = '';
+    refreshSyncStatusUI();
+    if (cloudDirty && isAdmin() && state.settings?.cloudUrl && state.settings.autoSync !== false) {
+      scheduleCloudPush();
+    }
+  });
+  window.addEventListener('offline', () => { refreshSyncStatusUI(); });
+  window.addEventListener('beforeunload', ev => {
+    if (cloudBusy) { ev.preventDefault(); ev.returnValue = ''; }
+  });
+
+  async function cloudCall(payload) {
+    const url = (state.settings?.cloudUrl || '').trim();
+    if (!url) throw new Error('أدخل رابط خادم Google Apps Script في الإعدادات أولاً.');
+    const bodyStr = JSON.stringify({ ...payload, password: payload.password !== undefined ? payload.password : sessionPassword });
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: bodyStr,
+      redirect: 'follow'
+    });
+    const txt = await res.text();
+    let data;
+    try { data = JSON.parse(txt); } catch (_) { throw new Error('استجابة غير صالحة من الخادم — تأكد من نشر السكريبت بصلاحية «أي شخص / Anyone».'); }
+    return data;
+  }
+
+  function applyCloudState(remoteState, rev, updatedAt) {
+    const localUrl = state.settings?.cloudUrl || '';
+    const localTheme = state.settings?.theme || 'light';
+    const localAuto = state.settings?.autoSync !== false;
+    state = remoteState;
+    if (!state.settings) state.settings = {};
+    if (!state.settings.cloudUrl && localUrl) state.settings.cloudUrl = localUrl;
+    state.settings.theme = localTheme;
+    state.settings.autoSync = localAuto;
+    if (!state.barcodeRule) state.barcodeRule = defaultBarcodeRule();
+    if (!state.depYears) state.depYears = [2024, 2025];
+    saveStateLocalOnly();
+    updateAuthUI();
+    renderAll();
+    markCloudSynced(rev, updatedAt);
+  }
+
+  function scheduleCloudPush() {
+    clearTimeout(cloudPushTimer);
+    if (!state.settings?.cloudUrl || !isAdmin()) return;
+    refreshSyncStatusUI('busy', 'جاري الحفظ...');
+    cloudPushTimer = setTimeout(() => { cloudPush(false, true); }, 1200);
+  }
+
+  window.cloudPing = async function () {
+    refreshSyncStatusUI('busy', 'جاري الفحص...');
+    try {
+      const r = await cloudCall({ action: 'ping' });
+      if (!r.ok) throw new Error(r.error || 'فشل الاتصال');
+      lastSyncError = '';
+      const info = `متصل ✓ (الإصدار ${r.v || '2.0'} — أصناف: ${r.counts?.items ?? 0} | طلبات: ${r.counts?.requests ?? 0} | rev: ${r.rev ?? 0})`;
+      if (!cloudDirty && Number(r.rev || 0) === cloudRev && cloudRev > 0) {
+        markCloudSynced(r.rev, r.updatedAt);
+      } else {
+        refreshSyncStatusUI();
+        if (el('cloudStatusBox')) el('cloudStatusBox').textContent = info;
+      }
+      showToast('الاتصال بـ Google Sheets ناجح ✓', info);
+    } catch (e) {
+      lastSyncError = e.message || String(e);
+      refreshSyncStatusUI('error', 'غير مزامن (فشل الاتصال)');
+      alert('تعذّر الاتصال بالخادم:\n' + (e.message || e));
+    }
+  };
+
+  window.cloudPull = async function (silent) {
+    if (!state.settings?.cloudUrl) { if (!silent) alert('أدخل رابط الخادم في الإعدادات أولاً.'); return false; }
+    refreshSyncStatusUI('busy', 'جاري السحب...');
+    try {
+      const r = await cloudCall({ action: 'pull' });
+      if (!r.ok) {
+        if (r.error === 'AUTH_REQUIRED') {
+          lastSyncError = '';
+          refreshSyncStatusUI();
+          return false;
+        }
+        throw new Error(r.error || 'فشل السحب');
+      }
+      if (r.state) applyCloudState(r.state, r.rev, r.updatedAt);
+      if (!silent) showToast('تم سحب أحدث البيانات من السحابة ✓', `rev: ${r.rev}`);
+      return true;
+    } catch (e) {
+      lastSyncError = e.message || String(e);
+      refreshSyncStatusUI('error', 'غير مزامن (فشل السحب)');
+      if (!silent) alert('تعذّر السحب من السحابة:\n' + (e.message || e));
+      return false;
+    }
+  };
+
+  window.cloudPush = async function (force, silent) {
+    if (!state.settings?.cloudUrl || !isAdmin()) return false;
+    if (cloudBusy) return false;
+    cloudBusy = true;
+    refreshSyncStatusUI('busy', 'جاري الرفع...');
+    try {
+      const r = await cloudCall({ action: 'push', state, baseRev: cloudRev, force: Boolean(force) });
+      if (!r.ok && r.conflict) {
+        lastSyncError = 'توجد نسخة أحدث على السحابة (تعارض إصدارات)';
+        refreshSyncStatusUI('error', 'غير مزامن (تعارض)');
+        cloudBusy = false;
+        if (confirm((r.error || 'توجد تحديثات أحدث على السحابة.') + '\n\nاضغط «موافق» لسحب أحدث نسخة من السحابة الآن، أو «إلغاء» للبقاء على النسخة المحلية.')) {
+          await cloudPull(false);
+        }
+        return false;
+      }
+      if (!r.ok) throw new Error(r.error || 'فشل الرفع');
+      markCloudSynced(r.rev, r.updatedAt);
+      if (!silent) showToast('تم رفع البيانات إلى Google Sheets ✓', `rev: ${cloudRev}`);
+      return true;
+    } catch (e) {
+      lastSyncError = e.message || String(e);
+      refreshSyncStatusUI('error', 'غير مزامن (فشل الرفع)');
+      if (!silent) alert('تعذّر الرفع إلى السحابة:\n' + (e.message || e));
+      return false;
+    } finally {
+      cloudBusy = false;
+    }
+  };
+
+  window.manualCloudSync = async function () {
+    if (!state.settings?.cloudUrl) { switchTab('settings'); showToast('أدخل رابط خادم Google Apps Script في الإعدادات'); return; }
+    if (!isAdmin()) { await cloudPull(false); return; }
+    refreshSyncStatusUI('busy', 'جاري المزامنة...');
+    try {
+      const ping = await cloudCall({ action: 'ping' });
+      if (!ping.ok) throw new Error(ping.error || 'فشل الفحص');
+      if (Number(ping.rev || 0) > cloudRev && !cloudDirty) {
+        await cloudPull(false);
+      } else if (Number(ping.rev || 0) > cloudRev && cloudDirty) {
+        if (confirm(`توجد تحديثات أحدث على السحابة (rev: ${ping.rev}) وتعديلات محلية غير مرفوعة.\nاضغط «موافق» لسحب أحدث نسخة من السحابة، أو «إلغاء» لرفع نسختك المحلية فوقها.`)) {
+          await cloudPull(false);
+        } else {
+          await cloudPush(true, false);
+        }
+      } else if (cloudDirty || cloudRev === 0) {
+        await cloudPush(false, false);
+      } else {
+        markCloudSynced(ping.rev, ping.updatedAt);
+        showToast('البيانات متزامنة بالكامل ✓', `آخر تحديث: ${lastSyncAt}`);
+      }
+    } catch (e) {
+      lastSyncError = e.message || String(e);
+      refreshSyncStatusUI('error', 'غير مزامن');
+      alert('تعذّرت المزامنة:\n' + (e.message || e));
+    }
+  };
+
+  window.cloudBackupNow = async function () {
+    if (!state.settings?.cloudUrl) { alert('أدخل رابط الخادم أولاً.'); return; }
+    refreshSyncStatusUI('busy', 'جاري النسخ...');
+    try {
+      const r = await cloudCall({ action: 'backup_now' });
+      if (!r.ok) throw new Error(r.error || 'فشل النسخ الاحتياطي');
+      refreshSyncStatusUI();
+      showToast('تم إنشاء نسخة احتياطية على Google Drive ✓', r.backup?.name || '');
+    } catch (e) {
+      lastSyncError = e.message || String(e);
+      refreshSyncStatusUI('error', 'فشل النسخ');
+      alert('تعذّر إنشاء النسخة:\n' + (e.message || e));
+    }
+  };
 
   // ---------- Toast & Modals ----------
   let toastTimer = null;
@@ -2118,7 +2441,17 @@ window.INITIAL_ASSETS_STATE = null;
       const code = manualCode || allocateCodeForItem(payload);
       if (state.items.some(x => x.code === code)) { alert('هذا الباركود مستخدم لصنف آخر.'); return; }
       const newIt = { id: state.nextIds.item++, legacyNo: state.items.length + 1, code, legacyDep: {}, legacyDepTotal: null, usefulLife: '', fromDate: '', createdAt: nowLabel(), ...payload };
-      state.items.unshift(newIt); logEvent(newIt.id, 'إضافة صنف', `${code} — ${newIt.name} (${place})`); showToast('تمت إضافة الصنف ✓', code);
+      state.items.unshift(newIt); logEvent(newIt.id, 'إضافة صنف', `${code} — ${newIt.name} (${place})`);
+      if (!isAdmin() && state.settings?.cloudUrl) {
+        hideModal('itemFormModal'); saveStateLocalOnly(); renderAll();
+        setSyncIndicator('busy', 'جاري حفظ الصنف...');
+        cloudCall({ action: 'hall_add_item', item: newIt }).then(r => {
+          if (r.ok && r.state) { applyCloudState(r.state, r.rev, r.updatedAt); showToast('تمت إضافة الصنف ومزامنته ✓', r.item?.code || code); }
+          else { setCloudDirty(true); setSyncIndicator('err', r.error || 'حُفظ محلياً فقط'); showToast('تمت الإضافة محلياً', r.error || ''); }
+        }).catch(() => { setCloudDirty(true); setSyncIndicator('err', 'انقطع الاتصال — حُفظ محلياً فقط'); showToast('تمت الإضافة محلياً', code); });
+        return;
+      }
+      showToast('تمت إضافة الصنف ✓', code);
     }
     hideModal('itemFormModal'); saveState(); renderAll();
   };
@@ -2476,8 +2809,27 @@ window.INITIAL_ASSETS_STATE = null;
     const singleLbl = getReqSingleLabel(type, req.origin);
     logEvent(req.itemId || 0, singleLbl, `#${req.id} (${place}${destPlace ? ' ← ' + destPlace : ''}): ${req.title}${req.cost != null ? ' — التكلفة: ' + fmtNum(req.cost) : ''}`, { place, destPlace, itemCode: req.itemCode, itemName: req.itemName });
     hideModal('requestFormModal');
-    saveState(); renderAll();
-    showToast(admin ? `تم اعتماد وتنفيذ ${singleLbl} #${req.id} ✓` : `تم رفع ${singleLbl} #${req.id} إلى الإدارة ✓`);
+    if (!admin && state.settings?.cloudUrl) {
+      saveStateLocalOnly(); renderAll();
+      setSyncIndicator('busy', 'جاري رفع الطلب...');
+      cloudCall({ action: 'hall_submit_request', request: req }).then(r => {
+        if (r.ok && r.state) {
+          applyCloudState(r.state, r.rev, r.updatedAt);
+          showToast(`تم رفع ${singleLbl} #${r.request?.id || req.id} إلى الإدارة (سحابياً) ✓`);
+        } else {
+          setCloudDirty(true);
+          setSyncIndicator('err', r.error || 'حُفظ محلياً فقط');
+          showToast(`تم حفظ ${singleLbl} #${req.id} محلياً`, r.error || '');
+        }
+      }).catch(() => {
+        setCloudDirty(true);
+        setSyncIndicator('err', 'انقطع الاتصال — حُفظ محلياً فقط');
+        showToast(`تم حفظ ${singleLbl} #${req.id} محلياً (بلا اتصال)`);
+      });
+    } else {
+      saveState(); renderAll();
+      showToast(admin ? `تم اعتماد وتنفيذ ${singleLbl} #${req.id} ✓` : `تم رفع ${singleLbl} #${req.id} إلى الإدارة ✓`);
+    }
   };
 
   window.openRequestDetail = function (id) {
@@ -2775,16 +3127,47 @@ window.INITIAL_ASSETS_STATE = null;
     state.users = rem; if (!state.users.length) state.settings.authEnabled = false;
     saveState(); renderSettings(); updateAuthUI();
   };
-  window.lockAndSwitchUser = function () { currentUser = null; el('loginPasswordInput').value = ''; el('loginErrorMsg').classList.add('hidden'); showModal('loginModal'); setTimeout(() => el('loginPasswordInput').focus(), 60); };
-  window.verifyLoginPassword = function () {
-    const u = state.users.find(x => x.password === el('loginPasswordInput').value.trim());
+  window.lockAndSwitchUser = function () { currentUser = null; sessionPassword = ''; el('loginPasswordInput').value = ''; el('loginErrorMsg').classList.add('hidden'); showModal('loginModal'); setTimeout(() => el('loginPasswordInput').focus(), 60); };
+  window.verifyLoginPassword = async function () {
+    const pw = el('loginPasswordInput').value.trim();
+    if (!pw) { el('loginErrorMsg').classList.remove('hidden'); return; }
+    let u = null;
+    if (state.settings?.cloudUrl) {
+      try {
+        setSyncIndicator('busy', 'جاري التحقق...');
+        const r = await cloudCall({ action: 'login', password: pw });
+        if (r.ok && r.state) {
+          sessionPassword = pw;
+          u = r.user || (r.state.users || []).find(x => x.password === pw) || null;
+          currentUser = u;
+          applyCloudState(r.state, r.rev, r.updatedAt);
+          hideModal('loginModal');
+          updateAuthUI();
+          switchTab(isAdmin() ? 'dashboard' : 'items');
+          showToast('أهلاً بك، ' + (u ? u.name : 'المدير'));
+          return;
+        }
+        if (r.error === 'BAD_PASSWORD') {
+          setSyncIndicator('idle', 'مزامنة');
+          el('loginErrorMsg').classList.remove('hidden');
+          el('loginPasswordInput').select();
+          return;
+        }
+      } catch (_) {
+        setSyncIndicator('idle', 'وضع محلي');
+      }
+    }
+    u = state.users.find(x => x.password === pw);
     if (!u) { el('loginErrorMsg').classList.remove('hidden'); el('loginPasswordInput').select(); return; }
+    sessionPassword = pw;
     currentUser = u; hideModal('loginModal'); updateAuthUI(); switchTab(isAdmin() ? 'dashboard' : 'items'); renderAll(); showToast('أهلاً بك، ' + u.name);
   };
   function renderSettings() {
     el('chkEnableAuth').checked = Boolean(state.settings.authEnabled);
     el('setCompanyName').value = state.settings.companyName || '';
     el('setCloudUrl').value = state.settings.cloudUrl || '';
+    if (el('chkAutoSync')) el('chkAutoSync').checked = state.settings.autoSync !== false;
+    refreshSyncStatusUI();
     const places = [...new Set(state.places.map(p => p.name).concat(state.items.map(i => i.place).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'ar'));
     el('setUserPlace').innerHTML = places.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
     el('settingsUsersTbody').innerHTML = state.users.length ? state.users.map((u, i) => `<tr><td class="text-center text-slate-400">${i + 1}</td><td class="font-bold">${esc(u.name)}</td><td class="text-center mono font-bold text-indigo-600">${esc(u.password)}</td><td class="text-center">${u.role === 'admin' ? 'مدير عام' : 'مدير مكان'}</td><td>${esc(u.place || 'الكل')}</td><td class="text-center"><button type="button" onclick="deleteUser(${u.id})" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button></td></tr>`).join('') : `<tr><td colspan="6" class="text-center py-6 text-slate-400 font-bold">لم تُضف كلمات مرور بعد — الوصول مفتوح حالياً</td></tr>`;
@@ -2792,6 +3175,7 @@ window.INITIAL_ASSETS_STATE = null;
   window.saveGeneralSettings = function () {
     state.settings.companyName = el('setCompanyName').value.trim() || 'شركة 400 للألبسة الجاهزة';
     state.settings.cloudUrl = el('setCloudUrl').value.trim();
+    if (el('chkAutoSync')) state.settings.autoSync = Boolean(el('chkAutoSync').checked);
     el('hdrCompanyName').textContent = state.settings.companyName;
     saveState(); showToast('تم حفظ الإعدادات ✓');
   };
@@ -3340,12 +3724,34 @@ window.INITIAL_ASSETS_STATE = null;
     if (!state.barcodeRule) state.barcodeRule = defaultBarcodeRule();
     applyTheme();
     updateAuthUI();
+    refreshSyncStatusUI();
     if (state.settings.authEnabled && state.users.length > 0) {
       switchTab('items');
       showModal('loginModal');
       setTimeout(() => el('loginPasswordInput').focus(), 60);
     } else {
       switchTab('dashboard');
+      if (state.settings.cloudUrl && state.settings.autoSync !== false && navigator.onLine !== false) {
+        refreshSyncStatusUI('busy', 'جاري التحقق...');
+        cloudCall({ action: 'ping' }).then(p => {
+          if (p.ok && p.authEnabled && !state.settings.authEnabled) {
+            state.settings.authEnabled = true;
+            updateAuthUI();
+            switchTab('items');
+            showModal('loginModal');
+            refreshSyncStatusUI();
+          } else if (p.ok && Number(p.rev || 0) > cloudRev && !cloudDirty) {
+            cloudPull(true);
+          } else if (p.ok && !cloudDirty && Number(p.rev || 0) > 0) {
+            markCloudSynced(p.rev, p.updatedAt);
+          } else {
+            refreshSyncStatusUI();
+          }
+        }).catch(e => {
+          lastSyncError = e.message || 'تعذّر الاتصال بالسحابة';
+          refreshSyncStatusUI('error', 'غير مزامن');
+        });
+      }
     }
   }
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootApp);
