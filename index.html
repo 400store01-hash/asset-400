@@ -3,13 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>منظومة جرد الثوابت — Pro ERP</title>
+<title>منظومة جرد الثوابت — شركة 400</title>
 <script defer src="https://cdn.tailwindcss.com"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'">
 <style>
-/* تنسيقات أساسية فورية تضمن عمل المنظومة فوراً حتى دون إنترنت أو عند بطء CDN */
 .hidden{display:none!important}
 .flex{display:flex}.inline-flex{display:inline-flex}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.flex-1{flex:1 1 0%}.items-center{align-items:center}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}
 .grid{display:grid}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.gap-1\.5{gap:6px}.gap-2{gap:8px}.gap-2\.5{gap:10px}.gap-3{gap:12px}.gap-4{gap:16px}
@@ -114,7 +113,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
 </head>
 <body onclick="closeAllDropdowns()">
 
-<!-- شاشة القفل (تعمل فقط عند تفعيل الحماية من الإعدادات) -->
 <div id="loginModal" class="modal-backdrop fixed inset-0 bg-slate-950/75 backdrop-blur-md z-50 items-center justify-center p-4 no-print">
   <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-sm w-full p-7 text-center">
     <div class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4"><i class="fa-solid fa-user-shield"></i></div>
@@ -126,7 +124,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
   </div>
 </div>
 
-<!-- نافذة معاينة واستيراد ملف Excel -->
 <div id="excelImportModal" onclick="if(event.target===this)hideModal('excelImportModal')" class="modal-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 items-center justify-center p-4 no-print">
   <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden max-h-[90vh] flex flex-col">
     <div class="px-5 py-3.5 border-b border-slate-200 flex justify-between items-center">
@@ -147,7 +144,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
   </div>
 </div>
 
-<!-- نافذة تصدير Excel المطابق تماماً -->
 <div id="excelExportModal" onclick="if(event.target===this)hideModal('excelExportModal')" class="modal-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 items-center justify-center p-4 no-print">
   <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
     <div class="px-5 py-3.5 border-b border-slate-200 flex justify-between items-center">
@@ -179,7 +175,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
   </div>
 </div>
 
-<!-- نافذة إضافة / تعديل صنف -->
 <div id="itemFormModal" onclick="if(event.target===this)hideModal('itemFormModal')" class="modal-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 items-center justify-center p-4 no-print">
   <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full overflow-hidden max-h-[92vh] flex flex-col">
     <div class="px-5 py-3.5 border-b border-slate-200 flex justify-between items-center">
@@ -223,7 +218,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
   </div>
 </div>
 
-<!-- نافذة تفاصيل الصنف + باركود + نقل وتغيير حالة -->
 <div id="itemDetailModal" onclick="if(event.target===this)hideModal('itemDetailModal')" class="modal-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 items-center justify-center p-4 no-print">
   <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full overflow-hidden max-h-[92vh] flex flex-col">
     <div class="px-5 py-3.5 border-b border-slate-200 flex justify-between items-center">
@@ -234,7 +228,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
   </div>
 </div>
 
-<!-- نافذة إنشاء طلب جديد (متكيفة لكل نوع من الأنواع الأربعة) -->
 <div id="requestFormModal" onclick="if(event.target===this)hideModal('requestFormModal')" class="modal-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 items-center justify-center p-4 no-print">
   <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden max-h-[92vh] flex flex-col">
     <div class="px-5 py-3.5 border-b border-slate-200 flex justify-between items-center">
@@ -284,7 +277,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
         </div>
       </div>
 
-      <!-- اختيار العنصر (للصيانة والإتلاف والمناقلة) -->
       <div id="fReqItemWrap" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
           <div class="sm:col-span-5">
@@ -303,7 +295,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
         <div id="fReqItemMeta" class="hidden text-[11px] bg-indigo-50 text-indigo-900 border border-indigo-200 rounded-lg px-3 py-1.5 font-bold"></div>
       </div>
 
-      <!-- حقول إضافية للصيانة العامة -->
       <div id="fReqMaintExtra" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-amber-50/60 border border-amber-200 rounded-xl p-3">
         <div><label class="block font-bold text-amber-950 mb-1">المسؤول عن الصنف</label><input type="text" id="fReqCustodian" list="custodiansDatalist" placeholder="اسم المسؤول" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-1.5 font-bold outline-none"></div>
         <div><label class="block font-bold text-amber-950 mb-1">الورشة / الفني المنفّذ</label><input type="text" id="fReqVendor" placeholder="اختياري (مثال: ورشة التكييف)" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-1.5 font-semibold outline-none"></div>
@@ -311,7 +302,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
         <label id="fReqInstantDoneWrap" class="sm:col-span-3 flex items-center gap-2 font-bold text-emerald-900 pt-1 border-t border-amber-200/70"><input type="checkbox" id="fReqInstantDone" class="w-4 h-4 accent-emerald-600"><span>تسجيل كصيانة منجزة فوراً (تُدرج مباشرة في سجل صيانة الصالة بالتاريخ والتكلفة والملاحظات)</span></label>
       </div>
 
-      <!-- جدول المواد لطلبات/أوامر تزويد الأصناف الجديدة -->
       <div id="fReqNewLinesWrap" class="hidden bg-indigo-50/40 border border-indigo-200 rounded-xl p-3 space-y-2">
         <div class="flex justify-between items-center">
           <b id="fReqNewLinesTitle" class="text-indigo-950">قائمة الأصناف الجديدة</b>
@@ -339,7 +329,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
   </div>
 </div>
 
-<!-- نافذة تفاصيل الطلب والبتّ فيه (موافقة / رفض / إنجاز وتكلفة) -->
 <div id="requestDetailModal" onclick="if(event.target===this)hideModal('requestDetailModal')" class="modal-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 items-center justify-center p-4 no-print">
   <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden max-h-[92vh] flex flex-col">
     <div class="px-5 py-3.5 border-b border-slate-200 flex justify-between items-center">
@@ -350,13 +339,11 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
   </div>
 </div>
 
-<!-- إشعار عائم -->
 <div id="appToast" style="display:none" class="fixed bottom-5 left-5 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-slate-700 items-center gap-3 no-print">
   <i class="fa-solid fa-circle-check text-lg text-emerald-400"></i>
   <div><p id="toastTitle" class="font-bold text-xs">تم بنجاح</p><p id="toastSub" class="text-[11px] text-slate-300"></p></div>
 </div>
 
-<!-- تنبيه فوري عند وصول طلب جديد من الصالات (للمدير العام فقط) -->
 <div id="incomingReqAlert" class="req-alert-card hidden no-print" role="alert">
   <div class="flex items-start gap-3">
     <div id="incAlertIconWrap" class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0">
@@ -382,7 +369,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
 <input type="file" id="excelImportInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="onSelectExcelFile(event)">
 <input type="file" id="jsonImportInput" accept=".json" class="hidden" onchange="importJsonBackup(event)">
 
-<!-- ================= الهيكل الرئيسي Pro ERP ================= -->
 <div id="mainAppWrapper" class="min-h-screen flex flex-col">
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 no-print">
     <div class="max-w-[99%] mx-auto px-4 py-2 flex flex-wrap justify-between items-center gap-3">
@@ -392,7 +378,7 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="font-black text-sm text-slate-900">منظومة جرد الثوابت — Pro ERP</h1>
+            <h1 class="font-black text-sm text-slate-900">منظومة جرد الثوابت</h1>
             <span id="activeUserPill" class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full">وصول مفتوح (بلا حماية)</span>
             <button type="button" id="syncStatusPill" onclick="manualCloudSync()" class="sync-pill st-local" title="انقر للمزامنة مع Google Sheets">
               <span class="sync-dot"></span>
@@ -432,7 +418,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
           <button type="button" onclick="switchTab('summary')" id="nav-summary" class="nav-tab"><i class="fa-solid fa-chart-column"></i><span>تقرير إجمالي</span></button>
           <button type="button" onclick="openHallLog()" id="nav-hall-log" class="nav-tab"><i class="fa-solid fa-clipboard-list text-indigo-600"></i><span id="navHallLogLabel">سجل الصالات</span></button>
 
-          <!-- قائمة الطلبات والأوامر المنسدلة المتفرّعة إلى 4 أقسام -->
           <div class="relative" id="navRequestsDropdownWrap">
             <button type="button" onclick="event.stopPropagation();toggleDropdown('navRequestsMenu')" id="nav-requests" class="nav-tab">
               <i class="fa-solid fa-inbox"></i><span id="navReqMainLabel">الطلبات والأوامر</span>
@@ -475,7 +460,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
 
   <main class="flex-1 max-w-[99%] w-full mx-auto px-3 sm:px-4 py-4 space-y-4">
 
-    <!-- 1. لوحة التحكم -->
     <section id="tab-dashboard" class="tab-panel space-y-4">
       <div id="dashKpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -501,7 +485,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
       </div>
     </section>
 
-    <!-- 2. سجل الثوابت (ورقة ثوابت) -->
     <section id="tab-items" class="tab-panel hidden space-y-3">
       <div id="itemsSubtotalBar" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
       <div class="erp-card p-3 flex flex-wrap justify-between items-center gap-2">
@@ -529,7 +512,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
       </div>
     </section>
 
-    <!-- 3. تقرير تفصيلي -->
     <section id="tab-detailed" class="tab-panel hidden space-y-3">
       <div class="erp-card p-3 flex flex-wrap justify-between items-center gap-2">
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -553,7 +535,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
       </div>
     </section>
 
-    <!-- 4. تقرير إجمالي -->
     <section id="tab-summary" class="tab-panel hidden space-y-3">
       <div class="erp-card p-3 flex flex-wrap justify-between items-center gap-2">
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -576,8 +557,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
       </div>
     </section>
 
-
-    <!-- 4B. سجل الصالة الشامل (الصيانة، الأصناف، الإتلاف، المناقلات، الحركات) -->
     <section id="tab-hall-log" class="tab-panel hidden space-y-3.5">
       <div class="erp-card p-3.5 flex flex-wrap justify-between items-center gap-3">
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -603,7 +582,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
         </div>
       </div>
 
-      <!-- ملخص الصالة (الوضع الحالي + خلاصة السجل) -->
       <div class="space-y-2">
         <div class="flex items-center justify-between px-1">
           <h2 id="hallLogHeadline" class="font-black text-sm text-slate-900 flex items-center gap-2"><i class="fa-solid fa-building text-indigo-600"></i><span>سجل الصالة</span></h2>
@@ -613,7 +591,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
         <div id="hallLogOpsKpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
       </div>
 
-      <!-- التبويبات الفرعية داخل سجل الصالة -->
       <div class="erp-card p-2 flex flex-wrap justify-between items-center gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" id="hlSubBtn_maintenance" onclick="switchHallLogSubTab('maintenance')" class="btn-primary !py-1.5"><i class="fa-solid fa-screwdriver-wrench"></i><span>سجل الصيانة التفصيلي</span><span id="hlCntMaint" class="bg-white/20 px-1.5 rounded-full text-[10px]">0</span></button>
@@ -624,7 +601,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
         <input type="text" id="hallLogSearchInput" oninput="renderHallLog()" placeholder="بحث داخل سجل الصالة (باركود، صنف، مسؤول، ملاحظة)..." class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold outline-none focus:border-indigo-500 w-64">
       </div>
 
-      <!-- الفرع 1: سجل الصيانة التفصيلي -->
       <div id="hlPanel_maintenance" class="hl-sub-panel space-y-4">
         <div class="erp-card overflow-hidden">
           <div class="px-4 py-2.5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 bg-amber-50/40">
@@ -653,7 +629,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
         </div>
       </div>
 
-      <!-- الفرع 2: ثوابت / جرد الصالة الحالي -->
       <div id="hlPanel_items" class="hl-sub-panel hidden erp-card overflow-hidden">
         <div class="px-4 py-2.5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
           <h3 class="font-black text-xs text-slate-900 flex items-center gap-2"><i class="fa-solid fa-boxes-stacked text-indigo-600"></i><span id="hlItemsTitle">ثوابت الصالة الحالية</span></h3>
@@ -670,7 +645,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
         </div>
       </div>
 
-      <!-- الفرع 3: الإتلاف والمناقلات والأصناف الجديدة -->
       <div id="hlPanel_ops" class="hl-sub-panel hidden erp-card overflow-hidden">
         <div class="px-4 py-2.5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
           <h3 class="font-black text-xs text-slate-900 flex items-center gap-2"><i class="fa-solid fa-right-left text-sky-600"></i><span>الإتلاف والمناقلات (الواردة والصادرة) والأصناف الجديدة</span></h3>
@@ -688,7 +662,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
         </div>
       </div>
 
-      <!-- الفرع 4: السجل الزمني الكامل لحركات الصالة -->
       <div id="hlPanel_timeline" class="hl-sub-panel hidden erp-card overflow-hidden">
         <div class="px-4 py-2.5 border-b border-slate-200">
           <h3 class="font-black text-xs text-slate-900 flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-emerald-600"></i><span>السجل الزمني الكامل لجميع حركات الصالة</span></h3>
@@ -702,7 +675,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
       </div>
     </section>
 
-    <!-- 5. الطلبات والأوامر المتفرّعة إلى 4 أقسام -->
     <section id="tab-requests" class="tab-panel hidden space-y-3">
       <div class="erp-card p-2 flex flex-wrap justify-between items-center gap-2">
         <div class="flex flex-wrap items-center gap-1.5" id="reqSubTabsBar">
@@ -749,7 +721,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
       </div>
     </section>
 
-    <!-- 6. قواعد الباركود المخصّصة (Barcode Rule Builder) -->
     <section id="tab-barcode-rules" class="tab-panel hidden max-w-6xl mx-auto space-y-4">
       <div class="erp-card p-5 space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-3">
@@ -767,7 +738,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <!-- العمود الأيمن: تركيب الأجزاء -->
           <div class="lg:col-span-7 space-y-3 text-xs">
             <div class="flex justify-between items-center">
               <b class="text-slate-800 text-sm">أجزاء الباركود بالترتيب (من اليسار إلى اليمين)</b>
@@ -820,7 +790,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
             </div>
           </div>
 
-          <!-- العمود الأيسر: المعاينة الحية وتطبيق القاعدة -->
           <div class="lg:col-span-5 space-y-3 text-xs">
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
               <h3 class="font-black text-sm text-slate-900 flex items-center gap-2"><i class="fa-solid fa-eye text-indigo-600"></i><span>معاينة حية للباركود</span></h3>
@@ -847,7 +816,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
       </div>
     </section>
 
-    <!-- 7. الأماكن والأنواع وسنوات الاستهلاك -->
     <section id="tab-halls" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
       <div class="lg:col-span-6 erp-card p-4 space-y-3">
         <h2 class="font-black text-sm text-slate-900 flex items-center gap-2"><i class="fa-solid fa-store text-indigo-600"></i><span>الأماكن (الصالات والمكاتب)</span></h2>
@@ -893,7 +861,6 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
       </div>
     </section>
 
-    <!-- 8. الإعدادات والحماية -->
     <section id="tab-settings" class="tab-panel hidden max-w-5xl mx-auto space-y-4">
       <div class="erp-card p-5 space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-3">
@@ -986,12 +953,7 @@ body.dark-mode .req-alert-card{background:#131b2c!important;color:#f8fafc!import
 window.INITIAL_ASSETS_STATE = null;
 </script>
 <script>
-/*
-  مولّد باركود Code 128 — بلا أي اعتماديات، يعمل في المتصفح ويُختبر في Node.
-  يستخدم المجموعتين B (كل الحروف والأرقام والرموز المطبوعة) وC (أزواج الأرقام) مع تبديل تلقائي
-  يعطي أقل عدد ممكن من الرموز، فيخرج الباركود أقصر ما يمكن لنفس الكود.
-  الواجهة: Code128.encode(text) · Code128.svg(text, opts) · Code128.svgMarkup(text, opts)
-*/
+
 (function (root) {
   'use strict';
   window.addEventListener('error', ev => {
@@ -1003,7 +965,6 @@ window.INITIAL_ASSETS_STATE = null;
     box.textContent = 'تنبيه برمجي: ' + (ev.message || 'خطأ غير متوقع');
   });
 
-  // عروض العناصر (شريط، فراغ، شريط، فراغ، شريط، فراغ) لكل قيمة 0..105، ثم رمز التوقف (7 عناصر)
   var PAT = [
     '212222', '222122', '222221', '121223', '121322', '131222', '122213', '122312', '132212', '221213',
     '221312', '231212', '112232', '122132', '122231', '113222', '123122', '123221', '223211', '221132',
@@ -1021,7 +982,6 @@ window.INITIAL_ASSETS_STATE = null;
 
   function isDigit(c) { return c >= 48 && c <= 57; }
 
-  /** يتحقق أن النص كله حروف ASCII مطبوعة (32..126) */
   function supports(text) {
     text = String(text);
     if (!text) return false;
@@ -1029,11 +989,6 @@ window.INITIAL_ASSETS_STATE = null;
     return true;
   }
 
-  /**
-   * يختار أقل عدد من الرموز بالبرمجة الديناميكية:
-   * fB[i] / fC[i] = أقل عدد رموز لترميز text[i..] ونحن الآن في المجموعة B / C.
-   * التبديل إلى C لا يكون إلا لزوج أرقام، والعودة إلى B لا تكون إلا حين لا يوجد زوج.
-   */
   function plan(text) {
     var n = text.length, i;
     var fB = new Array(n + 1), fC = new Array(n + 1), tB = new Array(n + 1), tC = new Array(n + 1);
@@ -1059,7 +1014,6 @@ window.INITIAL_ASSETS_STATE = null;
     return out;
   }
 
-  /** يعيد { text, symbols, modules, bits } — bits سلسلة من 0/1 (1 = شريط) بعرض وحدة واحدة لكل خانة */
   function encode(text) {
     text = String(text);
     if (!supports(text)) throw new Error('Code 128: النص فارغ أو فيه حرف غير مدعوم');
@@ -1078,7 +1032,6 @@ window.INITIAL_ASSETS_STATE = null;
     return { text: text, symbols: sym, modules: bits.length, bits: bits };
   }
 
-  /** مسار SVG للأشرطة (وحدة الطول = عرض أضيق شريط) مع منطقة هادئة على الجانبين */
   function geometry(text, opts) {
     opts = opts || {};
     var e = encode(text), quiet = opts.quiet == null ? 10 : opts.quiet, h = opts.height || 40;
@@ -1093,7 +1046,6 @@ window.INITIAL_ASSETS_STATE = null;
     return { d: d, width: e.modules + quiet * 2, height: h, modules: e.modules, text: e.text };
   }
 
-  /** عنصر SVG جاهز: العرض = عدد الوحدات × المتغير --mod (الافتراضي 0.3 مم)، والارتفاع يملأ الحاوية */
   function svg(text, opts) {
     var g = geometry(text, opts), NS = 'http://www.w3.org/2000/svg';
     var s = document.createElementNS(NS, 'svg');
@@ -1111,7 +1063,6 @@ window.INITIAL_ASSETS_STATE = null;
     return s;
   }
 
-  /** نص SVG مستقل (للاختبار والتصدير): moduleMm = عرض الوحدة بالمليمتر */
   function svgMarkup(text, opts) {
     opts = opts || {};
     var g = geometry(text, opts), mm = opts.moduleMm || 0.3, hmm = opts.heightMm || 12;
@@ -1129,6 +1080,7 @@ window.INITIAL_ASSETS_STATE = null;
 (function () {
   'use strict';
 
+  const DEFAULT_CLOUD_URL = '';
   const DB_NAME = 'Assets400_ProERP_V2';
   const DB_STORE = 'StateStore';
   const LEGACY_YEARS = [2015, 2016, 2017, 2018, 2019];
@@ -1205,7 +1157,7 @@ window.INITIAL_ASSETS_STATE = null;
         companyName: 'شركة 400 للألبسة الجاهزة',
         theme: 'light',
         authEnabled: false,
-        cloudUrl: "https://script.google.com/macros/s/AKfycbzWVDnwQGCgKYB8UCIuzntCDMjNNin7Fpgx0nTkMVO88-7ayt3gzZUwhiZ_YB3pFWwbhA/exec",
+        cloudUrl: DEFAULT_CLOUD_URL,
         autoSync: true,
         syncIntervalSec: 10,
         soundAlerts: true
@@ -1253,7 +1205,7 @@ window.INITIAL_ASSETS_STATE = null;
   let knownHallPendingIds = null;
   let latestIncomingReqId = null;
   let titleFlashTimer = null;
-  const BASE_DOC_TITLE = document.title || 'منظومة جرد الثوابت — Pro ERP';
+  const BASE_DOC_TITLE = document.title || 'منظومة جرد الثوابت';
 
   const el = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -1292,7 +1244,6 @@ window.INITIAL_ASSETS_STATE = null;
     return isAdmin() ? s : s.replace(/\s*[—\-]\s*التكلفة\s*:\s*[^|()\n]+/g, '');
   }
 
-  // ---------- Dropdown Helper ----------
   window.toggleDropdown = function (id) {
     const m = el(id); if (!m) return;
     const wasHidden = m.classList.contains('hidden');
@@ -1303,7 +1254,6 @@ window.INITIAL_ASSETS_STATE = null;
     document.querySelectorAll('.nav-dropdown').forEach(d => d.classList.add('hidden'));
   };
 
-  // ---------- حساب صافي القيمة ----------
   function calcItemNet(it) {
     if (it.newValue === null || it.newValue === undefined) {
       return state.depYears.some(y => it.dep && it.dep[y] != null) ? 0 : null;
@@ -1314,7 +1264,6 @@ window.INITIAL_ASSETS_STATE = null;
     return base - depSum;
   }
 
-  // ---------- التخزين المحلي (IndexedDB) ----------
   function openDB() {
     return new Promise((res, rej) => {
       const req = indexedDB.open(DB_NAME, 1);
@@ -1349,7 +1298,7 @@ window.INITIAL_ASSETS_STATE = null;
     if (window.INITIAL_ASSETS_STATE) return window.INITIAL_ASSETS_STATE;
     return defaultState();
   }
-  // ---------- محرك المزامنة السحابية وبيان حالة المزامنة ----------
+
   function setCloudDirty(dirty) {
     cloudDirty = Boolean(dirty);
     try { localStorage.setItem('assets400_cloud_dirty', cloudDirty ? '1' : '0'); } catch (_) {}
@@ -1701,7 +1650,6 @@ window.INITIAL_ASSETS_STATE = null;
       lastSyncError = '';
       const remoteRev = Number(ping.rev || 0);
 
-      // إذا فُعّلت الحماية حديثاً على السحابة ولم يسجل المستخدم الدخول بعد
       if (ping.authEnabled && !state.settings.authEnabled && !currentUser) {
         state.settings.authEnabled = true;
         updateAuthUI();
@@ -1730,7 +1678,7 @@ window.INITIAL_ASSETS_STATE = null;
           refreshSyncStatusUI();
         }
       } else {
-        // حساب الصالة: يسحب تلقائياً فور حدوث أي تحديث من الإدارة
+
         if (remoteRev > cloudRev) {
           const pulled = await cloudPull(true);
           if (pulled) showToast('تم تحديث سجل الصالة تلقائياً ✓');
@@ -1751,7 +1699,6 @@ window.INITIAL_ASSETS_STATE = null;
     }
   });
 
-  // ---------- محرك التنبيه الصوتي الفوري لطلبات الصالات (للمدير العام فقط) ----------
   function getPendingHallRequests(st) {
     return (st?.requests || []).filter(r => r.status === 'submitted' && (r.origin || 'hall') !== 'admin');
   }
@@ -1896,8 +1843,8 @@ window.INITIAL_ASSETS_STATE = null;
 
     if (el('incAlertTitle')) {
       el('incAlertTitle').textContent = newReqs.length === 1
-        ? `${hasUrgent ? '🚨 طلب عاجل' : '🔔 طلب جديد'} من «${first.place || 'صالة'}»`
-        : `${hasUrgent ? '🚨' : '🔔'} وصلت ${newReqs.length} طلبات جديدة من الصالات`;
+        ? `${hasUrgent ? 'طلب عاجل' : 'طلب جديد'} من «${first.place || 'صالة'}»`
+        : `وصلت ${newReqs.length} طلبات جديدة من الصالات`;
     }
     if (el('incAlertBody')) {
       el('incAlertBody').textContent = newReqs.length === 1
@@ -1908,7 +1855,7 @@ window.INITIAL_ASSETS_STATE = null;
       el('incAlertOpenBtn').innerHTML = `<i class="fa-solid fa-eye"></i><span>${newReqs.length === 1 ? 'فتح الطلب #' + first.id : 'عرض كل الطلبات'}</span>`;
     }
 
-    startTitleFlash(`🔔 (${newReqs.length}) طلب جديد — ${BASE_DOC_TITLE}`);
+    startTitleFlash(`(${newReqs.length}) طلب جديد — ${BASE_DOC_TITLE}`);
   }
 
   window.dismissIncomingReqAlert = function () {
@@ -1926,7 +1873,6 @@ window.INITIAL_ASSETS_STATE = null;
     }
   };
 
-  // ---------- Toast & Modals ----------
   let toastTimer = null;
   function showToast(title, sub = '') {
     const t = el('appToast'); if (!t) return;
@@ -1938,7 +1884,6 @@ window.INITIAL_ASSETS_STATE = null;
   window.showModal = id => { const m = el(id); if (m) { m.classList.add('active'); m.style.display = 'flex'; } };
   window.hideModal = id => { const m = el(id); if (m) { m.classList.remove('active'); m.style.display = 'none'; } };
 
-  // ---------- محرك قواعد الباركود المخصّصة ----------
   function findCategoryByType(typeName) {
     const nt = norm(typeName);
     if (!nt) return state.categories.find(c => c.code === 'OTH') || state.categories[0];
@@ -2069,7 +2014,6 @@ window.INITIAL_ASSETS_STATE = null;
     return errs;
   }
 
-  // ---------- واجهة منشئ قواعد الباركود ----------
   const BC_PART_TYPES = [
     ['year', 'سنة الصنع / الشراء'],
     ['basis', 'التصنيف (الأساس: صالات/مكاتب)'],
@@ -2289,7 +2233,6 @@ window.INITIAL_ASSETS_STATE = null;
     if (state.events.length > 3000) state.events.length = 3000;
   }
 
-  // ---------- استيراد ملف Excel (مطابق لثوابت 31-12-2026.xlsx) ----------
   const HEADER_ALIASES = {
     legacyNo: ['تسلسل', 'م', 'ت', 'no'],
     basis: ['اساس', 'الاساس'],
@@ -2425,7 +2368,6 @@ window.INITIAL_ASSETS_STATE = null;
     showToast(`تم استيراد ${count} سطر ✓`, 'وتوليد الباركود وفق القاعدة المعتمدة');
   };
 
-  // ---------- تصدير Excel المطابق (3 أوراق + معادلات) ----------
   window.openExactExcelExportModal = function () {
     if (!state.items.length) { alert('لا توجد بيانات لتصديرها.'); return; }
     const lastY = state.depYears.length ? Math.max(...state.depYears) + 1 : new Date().getFullYear();
@@ -2587,7 +2529,6 @@ window.INITIAL_ASSETS_STATE = null;
     showToast('تم تصدير ملف Excel ✓', fileName);
   };
 
-  // ---------- التقارير (تفصيلي وإجمالي) ----------
   function buildReportMatrix(basisFilter = '', placeSearch = '') {
     const depYears = [...state.depYears].sort((a, b) => a - b), fixedOrder = ['اثاث', 'اله', 'كمبيوتر'], foundTypes = new Set(), map = new Map(), q = norm(placeSearch);
     const makeBucket = () => { const dep = {}; depYears.forEach(y => { dep[y] = 0; }); return { hasItems: false, count: 0, qty: 0, newVal: 0, dep, net: 0 }; };
@@ -2655,7 +2596,6 @@ window.INITIAL_ASSETS_STATE = null;
     el('summaryTbody').innerHTML = rows.length ? (totRow + rows.map(pr => `<tr><td class="font-bold"><button type="button" onclick="openHallLog(this.dataset.pl)" data-pl="${esc(pr.place)}" class="text-indigo-700 hover:underline text-right font-bold">${esc(pr.place)}</button></td><td class="text-center">${pr.total.count}</td><td class="text-center font-bold">${fmtNum(pr.total.qty, 0)}</td><td class="num-cell font-bold">${fmtNum(pr.total.newVal)}</td>${depYears.map(y => `<td class="num-cell">${fmtNum(pr.total.dep[y])}</td>`).join('')}<td class="num-cell font-black text-emerald-700">${fmtNum(pr.total.net)}</td></tr>`).join('')) : `<tr><td colspan="${5 + depYears.length}" class="text-center py-10 text-slate-400 font-bold">لا توجد بيانات</td></tr>`;
   };
 
-  // ---------- العناصر المجرودة ----------
   function visibleItems() { const rp = restrictedPlace(); return rp ? state.items.filter(i => norm(i.place) === norm(rp)) : state.items; }
   function getFilteredItems() {
     const q = norm(el('itemsSearchInput')?.value || ''), b = el('itemsBasisFilter')?.value || '', p = el('itemsPlaceFilter')?.value || '', t = el('itemsTypeFilter')?.value || '', s = el('itemsStatusFilterSel')?.value || '';
@@ -2939,7 +2879,6 @@ window.INITIAL_ASSETS_STATE = null;
     switchTab('items'); el('itemsSearchInput').value = q; window.itemsPage = 1; renderItemsTable();
   };
 
-  // ---------- نظام الطلبات المتفرّع إلى 4 أقسام ----------
   window.openRequestsSection = function (section) {
     window.activeReqSection = section || 'ALL';
     closeAllDropdowns();
@@ -3138,7 +3077,6 @@ window.INITIAL_ASSETS_STATE = null;
     };
     state.requests.unshift(req);
 
-    // التنفيذ المباشر لقرارات وأوامر المدير العام
     if (admin) {
       if (type === 'damage' && it) {
         splitOrMoveItem(it, it.place, Math.min(req.qty, it.qty), `قرار إتلاف إداري #${req.id}`, req.damageTargetStatus || 'damaged');
@@ -3388,7 +3326,6 @@ window.INITIAL_ASSETS_STATE = null;
     XLSX.writeFile(wb, `Requests_400_${todayISO()}.xlsx`);
   };
 
-  // ---------- الأماكن والأنواع ----------
   window.addPlace = function (ev) {
     ev.preventDefault();
     const code = el('newPlaceCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''), name = el('newPlaceName').value.trim(), basis = el('newPlaceBasis').value;
@@ -3420,7 +3357,6 @@ window.INITIAL_ASSETS_STATE = null;
     el('depYearsChips').innerHTML = state.depYears.map(y => `<span class="inline-flex items-center gap-2 bg-amber-50 border border-amber-300 text-amber-900 px-3 py-1 rounded-xl font-black"><span>استهلاك ${y}</span><button type="button" onclick="removeDepreciationYear(${y})" class="text-amber-700 hover:text-rose-600"><i class="fa-solid fa-xmark"></i></button></span>`).join('');
   }
 
-  // ---------- لوحة التحكم ----------
   function renderDashboard() {
     const items = visibleItems().filter(i => i.status !== 'disposed'), pieces = items.reduce((s, i) => s + (Number(i.qty) || 0), 0), rep = buildReportMatrix('');
     el('dashKpis').innerHTML = `
@@ -3436,7 +3372,6 @@ window.INITIAL_ASSETS_STATE = null;
     el('dashRecentActivity').innerHTML = recent.length ? recent.map(e => `<div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex justify-between items-center gap-2"><div><b>${esc(e.kind)}:</b> <span class="text-slate-600">${esc(e.detail)}</span></div><span class="mono text-[10.5px] text-slate-400 shrink-0">${esc(e.at)}</span></div>`).join('') : '<div class="text-center py-8 text-slate-400 font-bold">لا توجد حركات مسجلة بعد</div>';
   }
 
-  // ---------- الحماية والإعدادات ----------
   function updateAuthUI() {
     const enabled = Boolean(state.settings.authEnabled && state.users.length > 0), pill = el('activeUserPill'), lockBtn = el('btnLockApp');
     if (!enabled) { pill.className = 'bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full'; pill.textContent = 'وصول مفتوح (بلا حماية)'; lockBtn.classList.add('hidden'); }
@@ -3545,7 +3480,6 @@ window.INITIAL_ASSETS_STATE = null;
     updateSoundUI(); saveState(); refreshSyncStatusUI(); showToast('تم حفظ الإعدادات ✓');
   };
 
-  // ---------- الطباعة والملصقات والنسخ الاحتياطي ----------
   window.printItemsReport = function () {
     const list = getFilteredItems(), ys = state.depYears;
     if (!isAdmin()) {
@@ -3575,7 +3509,7 @@ window.INITIAL_ASSETS_STATE = null;
   window.exportPortableHtml = function () {
     let html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
     html = html.replace(/<script id="embeddedStateScript">[\s\S]*?<\/script>/, `<script id="embeddedStateScript">\nwindow.INITIAL_ASSETS_STATE = ${JSON.stringify(state)};\n<\/script>`);
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' })); a.download = `Assets400_ProERP_${todayISO()}.html`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' })); a.download = `Assets400_${todayISO()}.html`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
   };
   window.resetAllData = function () { if (!confirm('تصفير جميع البيانات؟')) return; state = defaultState(); currentUser = null; draftRule = null; saveState(); applyTheme(); updateAuthUI(); renderAll(); showToast('تم التصفير'); };
 
@@ -3612,8 +3546,6 @@ window.INITIAL_ASSETS_STATE = null;
     el('custodiansDatalist').innerHTML = custs.map(c => `<option value="${esc(c)}">`).join('');
   }
 
-
-  // ---------- القسم الثاني: سجل الصالة الشامل ----------
   function allKnownPlaces() {
     const set = new Set();
     state.places.forEach(p => { if (p.name) set.add(p.name.trim()); });
@@ -3676,7 +3608,6 @@ window.INITIAL_ASSETS_STATE = null;
     const hallItemIds = new Set(hallItemsAll.map(i => i.id));
     const hallItemsFiltered = hallLiveItems.filter(i => !q || norm(`${i.code} ${i.name} ${i.specs} ${i.type} ${i.custodian} ${i.notes}`).includes(q));
 
-    // كافة طلبات الصالة (بما في ذلك المناقلات الواردة إليها)
     const hallReqsInRange = state.requests.filter(r => {
       const related = norm(r.place) === np || (r.destPlace && norm(r.destPlace) === np);
       if (!related) return false;
@@ -3690,7 +3621,6 @@ window.INITIAL_ASSETS_STATE = null;
       return norm(`${r.id} ${r.itemCode} ${it?.code || ''} ${r.itemName} ${it?.name || ''} ${it?.specs || ''} ${r.custodian} ${it?.custodian || ''} ${r.vendor} ${r.title} ${r.desc} ${r.decisionNote} ${r.doneNote}`).includes(q);
     });
 
-    // تجميع القطع التي تمت صيانتها حسب الصنف/الباركود
     const byPieceMap = new Map();
     maintFiltered.forEach(r => {
       const it = r.itemId ? state.items.find(x => x.id === r.itemId) : null;
@@ -3808,7 +3738,6 @@ window.INITIAL_ASSETS_STATE = null;
     el('hlCntTimeline').textContent = d.timeline.length;
     switchHallLogSubTab(activeHallLogSubTab);
 
-    // 1. ملخص القطع التي تمت صيانتها
     const sumMaintTotalCost = d.maintSummary.reduce((s, g) => s + g.totalCost, 0);
     const sumMaintTotalCount = d.maintSummary.reduce((s, g) => s + g.count, 0);
     el('hlMaintItemsTotalBadge').textContent = admin
@@ -3829,7 +3758,6 @@ window.INITIAL_ASSETS_STATE = null;
       `<tr class="bg-amber-50/70 font-black"><td colspan="4">المجموع الكلي للقطع التي تمت صيانتها</td><td class="text-center">${sumMaintTotalCount}</td>${admin ? `<td class="num-cell text-amber-900">${fmtNum(sumMaintTotalCost)}</td>` : ''}<td colspan="2"></td></tr>`
     ) : `<tr><td colspan="${admin ? 8 : 7}" class="text-center py-8 text-slate-400 font-bold">لا توجد عمليات صيانة مسجّلة لهذه الصالة في هذه المدة</td></tr>`;
 
-    // 2. جدول عمليات الصيانة التفصيلي
     el('hlMaintDetailTitle').textContent = admin
       ? 'سجل عمليات الصيانة التفصيلي (التواريخ، التكاليف، المسؤولين، والتفاصيل والملاحظات)'
       : 'سجل عمليات الصيانة التفصيلي (التواريخ، المسؤولين، والتفاصيل والملاحظات)';
@@ -3859,7 +3787,6 @@ window.INITIAL_ASSETS_STATE = null;
       </tr>`;
     }).join('') : `<tr><td colspan="${admin ? 11 : 10}" class="text-center py-8 text-slate-400 font-bold">لا توجد عمليات صيانة تفصيلية مطابقة</td></tr>`;
 
-    // 3. ثوابت / جرد الصالة الحالي (للمدير: عرض كل شيء بالقيم؛ للصالة: باركود + اسم صنف + نوع + عدد فقط بدون أي قيمة)
     if (admin) {
       el('hlItemsTitle').textContent = 'كشف ثوابت الصالة الحالية (الكامل مع القيم والصافي)';
       el('hlItemsThead').innerHTML = `<tr><th>الباركود</th><th>الصنف والمواصفات</th><th>النوع</th><th class="text-center">العدد</th><th>المسؤول (العهدة)</th><th class="text-center">الحالة</th><th>القيمة الجديدة</th><th>الصافي</th><th class="text-center">إجراءات</th></tr>`;
@@ -3897,7 +3824,6 @@ window.INITIAL_ASSETS_STATE = null;
       </tr>`).join('') : `<tr><td colspan="5" class="text-center py-8 text-slate-400 font-bold">لا توجد أصناف مجرودة في هذه الصالة</td></tr>`;
     }
 
-    // 4. الإتلاف والمناقلات والأصناف الجديدة
     const np = norm(d.place);
     el('hlOpsThead').innerHTML = `<tr><th class="w-12 text-center">#</th><th>القسم / الاتجاه</th><th>التاريخ</th><th>الباركود / البنود</th><th>العنوان والتفاصيل والملاحظات</th><th>المسؤول</th>${admin ? '<th class="text-center">التكلفة</th>' : ''}<th class="text-center">الحالة</th><th class="text-center">إجراء</th></tr>`;
     el('hlOpsTbody').innerHTML = d.otherOps.length ? d.otherOps.map(r => {
@@ -3924,7 +3850,6 @@ window.INITIAL_ASSETS_STATE = null;
       </tr>`;
     }).join('') : `<tr><td colspan="${admin ? 9 : 8}" class="text-center py-8 text-slate-400 font-bold">لا توجد عمليات إتلاف أو مناقلات أو أصناف جديدة لهذه الصالة</td></tr>`;
 
-    // 5. السجل الزمني للحركات
     el('hlTimelineTbody').innerHTML = d.timeline.length ? d.timeline.map(e => `<tr>
       <td class="mono text-[11px] whitespace-nowrap">${esc(e.at)}</td>
       <td class="font-bold">${esc(e.kind)}</td>
